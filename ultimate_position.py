@@ -62,8 +62,19 @@ def get_model_size(model_name, models_path="models"):
 
 
 
-def camera_callback(image_color, image_depth, model_infos):
+
+
+def camera_callback(image_color, image_depth):
     global image_view
+
+
+    model_infos = []
+    for model in MODELS:
+        model_infos.append({
+            "name": model,
+            "size": get_model_size(f"{model}", f"{PKG_PATH}/models")
+        })
+
     image_color = CvBridge().imgmsg_to_cv2(image_color, "bgr8")
     depth = CvBridge().imgmsg_to_cv2(image_depth, "32FC1")
 
@@ -337,22 +348,21 @@ def camera_callback(image_color, image_depth, model_infos):
 
 if __name__ == "__main__":
     # Ignore warnings due to YOLOv5 spamming the console when running on CPU
-    warnings.simplefilter("ignore")
+    #warnings.simplefilter("ignore")
 
     # Setting default device for pytorch
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    torch.set_grad_enabled(False)
+    #torch.set_grad_enabled(False)
 
-    print(f"ultimate_vision 🤖\n\n\n")
+    print("ultimate_vision 🤖\n\n\n")
     rospy.init_node("ultimate_vision")
 
-    #camera_frame, camera_view, camera_matrix, dist_coeffs = init("kinect")
 
 
   #################### CAMERA INFO #########################################################################################
     from sensor_msgs.msg import Image, CameraInfo
     from gazebo_msgs.srv import GetModelState
-    camera_info = rospy.wait_for_message("/camera/color/camera_info", CameraInfo)
+    #camera_info = rospy.wait_for_message("/camera/color/camera_info", CameraInfo)
     rospy.wait_for_service("/gazebo/get_model_state")
     camera_state_srv = rospy.ServiceProxy('/gazebo/get_model_state', GetModelState)
     camera_state = camera_state_srv("kinect", "")  # Change this to your model name
@@ -378,6 +388,8 @@ if __name__ == "__main__":
     camera_frame[:, 3] = [camera_pose.position.x, camera_pose.position.y, camera_pose.position.z, 1]
     camera_frame[:3, :3] = camera_pose.orientation.rotation_matrix
 
+    ########################################## TODO print camera frame to harcoded the value ---> make the code cleaner
+
     # Convert camera pose to numpy
     camera_pose.position = np.array((
         abs(camera_pose.position.x),
@@ -390,9 +402,9 @@ if __name__ == "__main__":
         z=camera_pose.orientation.z,
         w=camera_pose.orientation.w
     )
-    camera_view = (camera_info.width, camera_info.height)
-    camera_matrix = np.array(camera_info.K).reshape((3, 3))
-    dist_coeffs = np.array(camera_info.D)
+    #camera_view = (camera_info.width, camera_info.height)  #UTILIZZAZO SOLO NELLA VISUALIZZAZIONE
+    #camera_matrix = np.array(camera_info.K).reshape((3, 3))
+    #dist_coeffs = np.array(camera_info.D)
   
   
   
@@ -409,25 +421,20 @@ if __name__ == "__main__":
     custom_cnn = Orientation().eval()
     custom_cnn.load_state_dict(torch.load(f"{PKG_PATH}/orientation/last.pt", map_location=device))
 
-    model_infos = []
-    for model in MODELS:
-        model_infos.append({
-            "name": model,
-            "size": get_model_size(f"{model}", f"{PKG_PATH}/models")
-        })
 
     pub_model = rospy.Publisher('brick',message, queue_size=100)
 
-    sub_image_color = message_filters.Subscriber("/camera/color/image_raw", Image)
+    sub_image = message_filters.Subscriber("/camera/color/image_raw", Image)
     sub_image_depth = message_filters.Subscriber("/camera/depth/image_raw", Image)
-    ts = message_filters.TimeSynchronizer([sub_image_color, sub_image_depth], 1, reset=True)  # exact sync
-    ts.registerCallback(camera_callback, model_infos)
+    ts = message_filters.TimeSynchronizer([sub_image, sub_image_depth], 1)  # exact sync
+    ts.registerCallback(camera_callback)
 
-    rate = rospy.Rate(1)
-    image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
-    print(f"Starting main loop...")
-    # Visualize results from camera_callback
-    while not rospy.is_shutdown():
-        cv2.imshow("Predictions", image_view)
-        cv2.waitKey(1)
-        rate.sleep()
+    rospy.spin()
+    
+    # image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
+    # print(f"Starting main loop...")
+    # # Visualize results from camera_callback
+    # while not rospy.is_shutdown():
+    #     cv2.imshow("Predictions", image_view)
+    #     cv2.waitKey(1)
+    #     rate.sleep()
