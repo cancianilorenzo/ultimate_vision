@@ -11,6 +11,7 @@ from pyquaternion import Quaternion as PyQuaternion
 from pyquaternion import Quaternion
 import json
 import copy
+import sys
 
 # import the custom packages
 #import lib.my_utils as my_utils
@@ -26,10 +27,13 @@ from sensor_msgs.msg import Image
 from gazebo_msgs.msg import ModelStates
 from geometry_msgs.msg import Pose, Point
 
+from sensor_msgs.msg import Image, CameraInfo
+from gazebo_msgs.srv import GetModelState
+
 
 
 PKG_PATH = os.path.dirname(os.path.abspath(__file__))
-MODELS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models")
+MODELS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models") ##lo togliamo perchè harcodiamo le dimensioni
 
 MODELS = [
     "X1-Y1-Z2",
@@ -46,6 +50,8 @@ MODELS = [
 
 POSES = ["U", "D", "N", "S", "E", "W"]
 
+
+#lo togliamo perchè harcodiamo le dimensioni
 def get_model_size(model_name, models_path="models"):
     model_json_path = os.path.join(models_path, model_name, "model.json")
     # make path absolute
@@ -62,19 +68,8 @@ def get_model_size(model_name, models_path="models"):
 
 
 
-
-
-def camera_callback(image_color, image_depth):
+def camera_callback(image_color, image_depth, model_infos):
     global image_view
-
-
-    model_infos = []
-    for model in MODELS:
-        model_infos.append({
-            "name": model,
-            "size": get_model_size(f"{model}", f"{PKG_PATH}/models")
-        })
-
     image_color = CvBridge().imgmsg_to_cv2(image_color, "bgr8")
     depth = CvBridge().imgmsg_to_cv2(image_depth, "32FC1")
 
@@ -199,8 +194,6 @@ def camera_callback(image_color, image_depth):
         depth_crop = cv2.resize(depth_crop, (32, 32), interpolation=cv2.INTER_NEAREST)
         depth_crop = np.expand_dims(depth_crop, axis=(0, 3))
 
-        # Infer pose using custom model
-        #pose_id, pose_conf = detect_orientation(torch.from_numpy(depth_crop))
 
 ########################## CUSTOM CNN ###################################
 
@@ -213,13 +206,16 @@ def camera_callback(image_color, image_depth):
 
 ########################## CUSTOM CNN ###################################
 
-        model_size = model_info["size"]
+        model_size = model_info["size"] #Andrà tolto perchè harcodato
 
         model_height = depth_max - depth_min
         # print("MAX: ", depth_crop_max)
         # print("MIN: ", depth_crop_min)
         # print("model_height: ", model_height)
         # print("model_size: ", model_size[0])
+
+
+        #non ci serve, va rivisto
         if pose_id == 0:  # up
             axis = 2
         elif pose_id == 1:  # down
@@ -227,10 +223,10 @@ def camera_callback(image_color, image_depth):
         else:
             if model_height < model_size[0] + 0.005:
                 axis = 0
-                print("Asse 0\n")
+                # print("Asse 0\n")
             else:
                 axis = 1 #potrebbe essere y, 
-                print("Asse 1\n")
+                # print("Asse 1\n")
 
 
         # Find the x-y-z coordinates of the object
@@ -249,9 +245,9 @@ def camera_callback(image_color, image_depth):
         coordinate[2] = model_height
 
 
-        print("Size0 ", model_size[0])
-        print("Size1 ", model_size[1])
-        print("Size2 ", model_size[2])
+        # print("Size0 ", model_size[0])
+        # print("Size1 ", model_size[1])
+        # print("Size2 ", model_size[2])
 
         # print("Model X --> ", coordinate[0])
         # print("Model Y --> ", coordinate[1])
@@ -299,26 +295,27 @@ def camera_callback(image_color, image_depth):
             pitch = 0
             roll = -(math.pi/2)
             if axis == 1:
-                print("IN PIEDI")
+               print("IN PIEDI")
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
 
 
 
-        print("Angoli: ")
+        # print("Angoli: ")
         print("Yaw: ", yaw)
-        print("Pitch: ", pitch)
-        print("Roll: ", roll)
-        print("\n\n\n")
+        # print("Pitch: ", pitch)
+        # print("Roll: ", roll)
+        # print("\n\n\n")
 
+        #todo rivedere rotazione
         output.x = coordinate[0]
         output.y = coordinate[1]
         output.z = coordinate[2]
-        output.r = roll
-        output.p = pitch
-        output.y_1 = yaw
+        output.r = yaw
+        output.p = 3.14
+        output.y_1 = 0
         output.type = clss_id
-        output.gWidth = 1 
+        output.gWidth = -0.3
 
         pub_model.publish(output)
 
@@ -329,12 +326,12 @@ def camera_callback(image_color, image_depth):
         # visualize the yolo bounding box
         cv2.rectangle(image_color, (x1, y1), (x2, y2), (0, 255, 0), 2)
 
-        # visualize the rotated bounding box
+        # visualize silhouette
         box = np.int0(cv2.boxPoints(rect) + (x1, y1))
         cv2.drawContours(image_color, [box], 0, (0, 0, 255), 2)
 
         # visualize the pose
-        text = f"{POSES[pose_id]} {pose_conf:.2f}"
+        text = f"{pose_id}"
         cv2.putText(image_color, text, (x1, y1-5), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 0), 1)
 
         # visualize the class
@@ -344,25 +341,27 @@ def camera_callback(image_color, image_depth):
     # Send the estimated model poses
     # pub_model_states.publish(estimated_model_states)
     image_view = image_color
+    sys.exit("Ended")
 
 
 if __name__ == "__main__":
     # Ignore warnings due to YOLOv5 spamming the console when running on CPU
-    #warnings.simplefilter("ignore")
+    warnings.simplefilter("ignore")
 
     # Setting default device for pytorch
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    #torch.set_grad_enabled(False)
+    torch.set_grad_enabled(False)
 
-    print("ultimate_vision 🤖\n\n\n")
+    print(f"ultimate_vision 🤖\n\n\n")
     rospy.init_node("ultimate_vision")
 
+    #camera_frame, camera_view, camera_matrix, dist_coeffs = init("kinect")
 
 
   #################### CAMERA INFO #########################################################################################
-    from sensor_msgs.msg import Image, CameraInfo
-    from gazebo_msgs.srv import GetModelState
-    #camera_info = rospy.wait_for_message("/camera/color/camera_info", CameraInfo)
+    # from sensor_msgs.msg import Image, CameraInfo
+    # from gazebo_msgs.srv import GetModelState
+    camera_info = rospy.wait_for_message("/camera/color/camera_info", CameraInfo)
     rospy.wait_for_service("/gazebo/get_model_state")
     camera_state_srv = rospy.ServiceProxy('/gazebo/get_model_state', GetModelState)
     camera_state = camera_state_srv("kinect", "")  # Change this to your model name
@@ -388,8 +387,6 @@ if __name__ == "__main__":
     camera_frame[:, 3] = [camera_pose.position.x, camera_pose.position.y, camera_pose.position.z, 1]
     camera_frame[:3, :3] = camera_pose.orientation.rotation_matrix
 
-    ########################################## TODO print camera frame to harcoded the value ---> make the code cleaner
-
     # Convert camera pose to numpy
     camera_pose.position = np.array((
         abs(camera_pose.position.x),
@@ -402,9 +399,9 @@ if __name__ == "__main__":
         z=camera_pose.orientation.z,
         w=camera_pose.orientation.w
     )
-    #camera_view = (camera_info.width, camera_info.height)  #UTILIZZAZO SOLO NELLA VISUALIZZAZIONE
-    #camera_matrix = np.array(camera_info.K).reshape((3, 3))
-    #dist_coeffs = np.array(camera_info.D)
+    camera_view = (camera_info.width, camera_info.height)
+    camera_matrix = np.array(camera_info.K).reshape((3, 3))
+    dist_coeffs = np.array(camera_info.D)
   
   
   
@@ -421,20 +418,24 @@ if __name__ == "__main__":
     custom_cnn = Orientation().eval()
     custom_cnn.load_state_dict(torch.load(f"{PKG_PATH}/orientation/last.pt", map_location=device))
 
+    model_infos = []
+    for model in MODELS:
+        model_infos.append({
+            "name": model,
+            "size": get_model_size(f"{model}", f"{PKG_PATH}/models")
+        })
 
-    pub_model = rospy.Publisher('brick',message, queue_size=100)
+    pub_model = rospy.Publisher('brick',message, queue_size=10000)
 
     sub_image = message_filters.Subscriber("/camera/color/image_raw", Image)
-    sub_image_depth = message_filters.Subscriber("/camera/depth/image_raw", Image)
-    ts = message_filters.TimeSynchronizer([sub_image, sub_image_depth], 1)  # exact sync
-    ts.registerCallback(camera_callback)
+    sub_depth = message_filters.Subscriber("/camera/depth/image_raw", Image)
+    ts = message_filters.TimeSynchronizer([sub_image, sub_depth], 1, reset=True)  # exact sync
+    ts.registerCallback(camera_callback, model_infos)
 
-    rospy.spin()
-    
-    # image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
-    # print(f"Starting main loop...")
-    # # Visualize results from camera_callback
-    # while not rospy.is_shutdown():
-    #     cv2.imshow("Predictions", image_view)
-    #     cv2.waitKey(1)
-    #     rate.sleep()
+    rate = rospy.Rate(1)
+    image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
+    # Visualize results from camera_callback
+    while not rospy.is_shutdown():
+        cv2.imshow("Predictions", image_view)
+        cv2.waitKey(1)
+        rate.sleep()
