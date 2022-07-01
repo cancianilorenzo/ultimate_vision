@@ -211,7 +211,20 @@ def camera_callback(image_color, image_depth, model_infos):
         coordinate[:2] *= (0.900, 0.900)  # table size
         coordinate = np.dot(camera_frame, coordinate)
         coordinate[2] = model_height
+        
+        if (coordinate[0] > 0):
+            x = coordinate[0] - (coordinate[0]*0.06896)
+        else:
+            x = coordinate[0] - (coordinate[0]*0.05872)
 
+        
+        if (coordinate[1] > -0.558000):
+            y = coordinate[1] + ((-0.5580 - coordinate[1])*0.06)
+        else:
+            y = coordinate[1] + ((-0.5580 - coordinate[1])*0.06)
+            
+        coordinate[0] = x
+        coordinate[1] = y
         # print("Size0 ", model_size[0])
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])
