@@ -223,7 +223,7 @@ def camera_callback(image_color, image_depth, model_infos):
         angle = rect[2] + 90 if rect[1][0] < rect[1][1] else rect[2]
         angle %= 180
         angle = 180 - angle
-        yaw = (angle/180 * math.pi) + math.pi
+        yaw = (angle/180 * math.pi) + math.pi/2
 
         pitch = 0
         roll = 0
@@ -274,9 +274,9 @@ def camera_callback(image_color, image_depth, model_infos):
 
 
         if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8 :
-            gripper = -0.15
+            gripper = -0.14
         else :
-            gripper = -0.05
+            gripper = -0.03
 
 
         print("Gripper: ", gripper)
@@ -288,7 +288,7 @@ def camera_callback(image_color, image_depth, model_infos):
         output.p = 3.14
         output.y_1 = 0
         output.type = clss_id
-        output.gWidth = -0.3
+        output.gWidth = gripper 
 
         pub_model.publish(output)
 
