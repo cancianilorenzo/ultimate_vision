@@ -19,7 +19,6 @@ from orientation.model import Orientation
 from ultimate_vision.msg import customMsg as message
 
 
-
 # import the necessary ROS packages
 import rospy
 import message_filters
@@ -31,9 +30,11 @@ from sensor_msgs.msg import Image, CameraInfo
 from gazebo_msgs.srv import GetModelState
 
 
-
 PKG_PATH = os.path.dirname(os.path.abspath(__file__))
-MODELS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models") ##lo togliamo perchè harcodiamo le dimensioni
+MODELS_PATH = os.path.join(os.path.dirname(os.path.abspath(
+    __file__)), "..", "models")  # lo togliamo perchè harcodiamo le dimensioni
+
+
 
 MODELS = [
     "X1-Y1-Z2",
@@ -50,8 +51,14 @@ MODELS = [
 
 POSES = ["U", "D", "N", "S", "E", "W"]
 
+size0 = [0.03100000135600567, 0.03100000135600567, 0.03100000135600567, 0.03100000135600567, 0.03100000135600567,
+         0.03100000135600567, 0.03100000135600567, 0.03100000135600567, 0.03100000135600567, 0.06300000101327896, 0.06300000101327896]
+size1 = [0.03100000135600567, 0.06300000101327896, 0.06300000101327896, 0.06300000101327896, 0.06300000101327896,
+         0.0950000062584877, 0.0950000062584877, 0.12700000405311584, 0.12700000405311584, 0.06300000101327896, 0.06300000101327896]
+size2 = [0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262,
+         0.05700000375509262, 0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262]
 
-#lo togliamo perchè harcodiamo le dimensioni
+# lo togliamo perchè harcodiamo le dimensioni
 def get_model_size(model_name, models_path="models"):
     model_json_path = os.path.join(models_path, model_name, "model.json")
     # make path absolute
@@ -64,8 +71,6 @@ def get_model_size(model_name, models_path="models"):
     z = np.max(corners[:, 2]) - np.min(corners[:, 2])
 
     return x, y, z
-
-
 
 
 def camera_callback(image_color, image_depth, model_infos):
@@ -82,7 +87,6 @@ def camera_callback(image_color, image_depth, model_infos):
     estimated_model_states = ModelStates()
     output = message()
 
-
     res = yolo(image_depth).pandas()
     for x1, y1, x2, y2, clss_conf, clss_id, clss_nm in res.xyxy[0].to_numpy()[:, :7]:
         if clss_conf < 0.65:
@@ -93,8 +97,6 @@ def camera_callback(image_color, image_depth, model_infos):
         # crop the depth image from the bounding box
         depth_crop = depth[y1:y2, x1:x2]
 
-        
-
         model_info = model_infos[clss_id]
 
         depth_max = depth_crop.max()
@@ -104,18 +106,18 @@ def camera_callback(image_color, image_depth, model_infos):
         thresh = depth_max - 0.005
 
 
-
 #########################FIND RECT WITH THE MIN AREA####################################################
-        
 
-        contour = np.where(depth_crop < thresh, 255, 0).astype(np.uint8).squeeze()
-        contour, _ = cv2.findContours(contour, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        contour = np.where(depth_crop < thresh, 255,
+                           0).astype(np.uint8).squeeze()
+        contour, _ = cv2.findContours(
+            contour, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
 
-        #check if contour >0 aka exist!!
+        # check if contour >0 aka exist!!
         if len(contour) == 0:
             print("Error in the contour\n")
 
-        #largest contour
+        # largest contour
         contour = contour[np.argmax([len(x) for x in contour], axis=0)]
 
         # find the smallest rotated rectangle that contains the contour
@@ -123,14 +125,15 @@ def camera_callback(image_color, image_depth, model_infos):
         angle = rect[2]
         M = cv2.getRotationMatrix2D(rect[0], angle, 1)
 
-
-         # pad the image to make it square
+        # pad the image to make it square
         h, w = depth_crop.shape
         pad = np.abs(h - w)
         if h > w:
-            depth_crop = np.pad(depth_crop, ((0, 0), (0, pad)), mode="constant", constant_values=depth_max)
+            depth_crop = np.pad(depth_crop, ((0, 0), (0, pad)),
+                                mode="constant", constant_values=depth_max)
         else:
-            depth_crop = np.pad(depth_crop, ((0, pad), (0, 0)), mode="constant", constant_values=depth_max)
+            depth_crop = np.pad(depth_crop, ((0, pad), (0, 0)),
+                                mode="constant", constant_values=depth_max)
 
         # rotate the depth by the angle
         crop = cv2.warpAffine(
@@ -146,7 +149,7 @@ def camera_callback(image_color, image_depth, model_infos):
 
         crop = crop[pts[1][1]:pts[0][1], pts[1][0]:pts[2][0]]
 
-        #normalization
+        # normalization
         crop -= depth_min
         crop /= depth_max - depth_min
 
@@ -154,50 +157,17 @@ def camera_callback(image_color, image_depth, model_infos):
 
 ########################################################################## END MIN AREA RECT #########################################
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
         if depth_crop is None:  # Object was not found
             continue
 
         # Resize the cropped depth image to a 32x32 image
-        depth_crop = cv2.resize(depth_crop, (32, 32), interpolation=cv2.INTER_NEAREST)
+        depth_crop = cv2.resize(depth_crop, (32, 32),
+                                interpolation=cv2.INTER_NEAREST)
         depth_crop = np.expand_dims(depth_crop, axis=(0, 3))
 
 
 ########################## CUSTOM CNN ###################################
 
-        
         pred = custom_cnn(torch.from_numpy(depth_crop)).squeeze()
         clss = pred.argmax(dim=0, keepdim=True).flatten().cpu().item()
         conf = pred[clss].cpu().item()
@@ -206,7 +176,7 @@ def camera_callback(image_color, image_depth, model_infos):
 
 ########################## CUSTOM CNN ###################################
 
-        model_size = model_info["size"] #Andrà tolto perchè harcodato
+        model_size = model_info["size"]  # Andrà tolto perchè harcodato
 
         model_height = depth_max - depth_min
         # print("MAX: ", depth_crop_max)
@@ -214,8 +184,7 @@ def camera_callback(image_color, image_depth, model_infos):
         # print("model_height: ", model_height)
         # print("model_size: ", model_size[0])
 
-
-        #non ci serve, va rivisto
+        # non ci serve, va rivisto
         if pose_id == 0:  # up
             axis = 2
         elif pose_id == 1:  # down
@@ -225,9 +194,8 @@ def camera_callback(image_color, image_depth, model_infos):
                 axis = 0
                 # print("Asse 0\n")
             else:
-                axis = 1 #potrebbe essere y, 
+                axis = 1  # potrebbe essere y,
                 # print("Asse 1\n")
-
 
         # Find the x-y-z coordinates of the object
         coordinate = np.array(
@@ -237,13 +205,11 @@ def camera_callback(image_color, image_depth, model_infos):
              1],
             dtype=np.float32)
 
-
         coordinate[:2] /= image_color.shape[1], image_color.shape[0]
         coordinate[:2] -= 0.5
-        coordinate[:2] *= (0.900, 0.900) #table size
+        coordinate[:2] *= (0.900, 0.900)  # table size
         coordinate = np.dot(camera_frame, coordinate)
         coordinate[2] = model_height
-
 
         # print("Size0 ", model_size[0])
         # print("Size1 ", model_size[1])
@@ -266,7 +232,7 @@ def camera_callback(image_color, image_depth, model_infos):
             yaw = yaw
             pitch = 0
             roll = 0
-        elif pose_id == 1:  # DOWN 
+        elif pose_id == 1:  # DOWN
             yaw = yaw
             pitch = 0
             roll = math.pi
@@ -295,11 +261,9 @@ def camera_callback(image_color, image_depth, model_infos):
             pitch = 0
             roll = -(math.pi/2)
             if axis == 1:
-               print("IN PIEDI")
+                print("IN PIEDI")
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
-
-
 
         # print("Angoli: ")
         print("Yaw: ", yaw)
@@ -307,7 +271,7 @@ def camera_callback(image_color, image_depth, model_infos):
         # print("Roll: ", roll)
         # print("\n\n\n")
 
-        #todo rivedere rotazione
+        # todo rivedere rotazione
         output.x = coordinate[0]
         output.y = coordinate[1]
         output.z = coordinate[2]
@@ -332,11 +296,13 @@ def camera_callback(image_color, image_depth, model_infos):
 
         # visualize the pose
         text = f"{pose_id}"
-        cv2.putText(image_color, text, (x1, y1-5), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 0), 1)
+        cv2.putText(image_color, text, (x1, y1-5),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 0), 1)
 
         # visualize the class
         text = f"{model_info['name']} {clss_conf:.2f}"
-        cv2.putText(image_color, text, (x1, y2+10), cv2.FONT_HERSHEY_PLAIN, 1, (0, 0, 0), 1)
+        cv2.putText(image_color, text, (x1, y2+10),
+                    cv2.FONT_HERSHEY_PLAIN, 1, (0, 0, 0), 1)
 
     # Send the estimated model poses
     # pub_model_states.publish(estimated_model_states)
@@ -357,34 +323,38 @@ if __name__ == "__main__":
 
     #camera_frame, camera_view, camera_matrix, dist_coeffs = init("kinect")
 
-
   #################### CAMERA INFO #########################################################################################
     # from sensor_msgs.msg import Image, CameraInfo
     # from gazebo_msgs.srv import GetModelState
-    camera_info = rospy.wait_for_message("/camera/color/camera_info", CameraInfo)
+    camera_info = rospy.wait_for_message(
+        "/camera/color/camera_info", CameraInfo)
     rospy.wait_for_service("/gazebo/get_model_state")
-    camera_state_srv = rospy.ServiceProxy('/gazebo/get_model_state', GetModelState)
-    camera_state = camera_state_srv("kinect", "")  # Change this to your model name
+    camera_state_srv = rospy.ServiceProxy(
+        '/gazebo/get_model_state', GetModelState)
+    # Change this to your model name
+    camera_state = camera_state_srv("kinect", "")
 
 ############################## CAMERA POSE ##########################################################################################################
 
     camera_pose = copy.deepcopy(camera_state.pose)
     orientation = Quaternion(
-    x=camera_pose.orientation.x,
-    y=camera_pose.orientation.y,
-    z=camera_pose.orientation.z,
-    w=camera_pose.orientation.w)
+        x=camera_pose.orientation.x,
+        y=camera_pose.orientation.y,
+        z=camera_pose.orientation.z,
+        w=camera_pose.orientation.w)
     # orientation uses robotic axes convention, convert to standard camera axes
-    orientation = np.dot(orientation.rotation_matrix, np.array([[0, 0, 1], [-1, 0, 0], [0, -1, 0]]))
+    orientation = np.dot(orientation.rotation_matrix,
+                         np.array([[0, 0, 1], [-1, 0, 0], [0, -1, 0]]))
     camera_pose.orientation = Quaternion(matrix=orientation)
 
 ############################## END CAMERA POSE ###########################################################################################################
 
-    #camera_pose = my_utils.rob2cam(camera_state.pose)  # Convert to camera axis convention
+    # camera_pose = my_utils.rob2cam(camera_state.pose)  # Convert to camera axis convention
 
     # Build camera reference frame
     camera_frame = np.zeros((4, 4), dtype=np.float64)
-    camera_frame[:, 3] = [camera_pose.position.x, camera_pose.position.y, camera_pose.position.z, 1]
+    camera_frame[:, 3] = [camera_pose.position.x,
+                          camera_pose.position.y, camera_pose.position.z, 1]
     camera_frame[:3, :3] = camera_pose.orientation.rotation_matrix
 
     # Convert camera pose to numpy
@@ -402,10 +372,8 @@ if __name__ == "__main__":
     camera_view = (camera_info.width, camera_info.height)
     camera_matrix = np.array(camera_info.K).reshape((3, 3))
     dist_coeffs = np.array(camera_info.D)
-  
-  
-  
-  ########################################################################################################################  ------------------------------------------------------
+
+  # ------------------------------------------------------
 
     yolo = torch.hub.load(
         f"{PKG_PATH}/yolo/yolov5",
@@ -416,7 +384,8 @@ if __name__ == "__main__":
         source="local").eval()
 
     custom_cnn = Orientation().eval()
-    custom_cnn.load_state_dict(torch.load(f"{PKG_PATH}/orientation/last.pt", map_location=device))
+    custom_cnn.load_state_dict(torch.load(
+        f"{PKG_PATH}/orientation/last.pt", map_location=device))
 
     model_infos = []
     for model in MODELS:
@@ -425,11 +394,12 @@ if __name__ == "__main__":
             "size": get_model_size(f"{model}", f"{PKG_PATH}/models")
         })
 
-    pub_model = rospy.Publisher('brick',message, queue_size=10000)
+    pub_model = rospy.Publisher('brick', message, queue_size=10000)
 
     sub_image = message_filters.Subscriber("/camera/color/image_raw", Image)
     sub_depth = message_filters.Subscriber("/camera/depth/image_raw", Image)
-    ts = message_filters.TimeSynchronizer([sub_image, sub_depth], 1, reset=True)  # exact sync
+    ts = message_filters.TimeSynchronizer(
+        [sub_image, sub_depth], 1, reset=True)  # exact sync
     ts.registerCallback(camera_callback, model_infos)
 
     rate = rospy.Rate(1)
