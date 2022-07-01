@@ -32,9 +32,10 @@ from gazebo_msgs.srv import GetModelState
 
 PKG_PATH = os.path.dirname(os.path.abspath(__file__))
 MODELS_PATH = os.path.join(os.path.dirname(os.path.abspath(
-    __file__)), "..", "models")  # lo togliamo perchè harcodiamo le dimensioni
+    __file__)), "..", "models")  #lo togliamo perchè harcodiamo le dimensioni
 
-
+#1 -0,15
+#2 -0,05
 
 MODELS = [
     "X1-Y1-Z2",
@@ -271,6 +272,14 @@ def camera_callback(image_color, image_depth, model_infos):
         # print("Roll: ", roll)
         # print("\n\n\n")
 
+
+        if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8 :
+            gripper = -0.15
+        else :
+            gripper = -0.05
+
+
+        print("Gripper: ", gripper)
         # todo rivedere rotazione
         output.x = coordinate[0]
         output.y = coordinate[1]
