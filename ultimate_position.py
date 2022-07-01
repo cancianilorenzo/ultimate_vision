@@ -222,7 +222,7 @@ def camera_callback(image_color, image_depth, model_infos):
         angle = rect[2] + 90 if rect[1][0] < rect[1][1] else rect[2]
         angle %= 180
         angle = 180 - angle
-        yaw = angle/180 * math.pi
+        yaw = (angle/180 * math.pi) + math.pi
 
         pitch = 0
         roll = 0
