@@ -287,9 +287,9 @@ def camera_callback(image_color, image_depth, model_infos):
 
 
         if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8 :
-            gripper = -0.14
+            gripper = -0.16
         else :
-            gripper = -0.03
+            gripper = 0.17
 
 
         print("Gripper: ", gripper)
