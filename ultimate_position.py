@@ -191,7 +191,7 @@ def camera_callback(image_color, image_depth, model_infos):
         elif pose_id == 1:  # down
             axis = 2
         else:
-            if model_height < model_size[0] + 0.005:
+            if model_height < size0[clss_id] + 0.005:
                 axis = 0
                 # print("Asse 0\n")
             else:
