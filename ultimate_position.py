@@ -304,7 +304,7 @@ def camera_callback(image_color, image_depth, model_infos):
         output.gWidth = gripper 
 
         pub_model.publish(output)
-
+        sleep(1)
         """
             VISUALIZATION
         """
