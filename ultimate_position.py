@@ -12,6 +12,7 @@ from pyquaternion import Quaternion
 import json
 import copy
 import sys
+import time
 
 # import the custom packages
 #import lib.my_utils as my_utils
@@ -304,7 +305,7 @@ def camera_callback(image_color, image_depth, model_infos):
         output.gWidth = gripper 
 
         pub_model.publish(output)
-        sleep(1)
+        time.sleep(1)
         """
             VISUALIZATION
         """
