@@ -212,6 +212,9 @@ def camera_callback(image_color, image_depth, model_infos):
         coordinate[:2] *= (0.900, 0.900)  # table size
         coordinate = np.dot(camera_frame, coordinate)
         coordinate[2] = model_height
+        print("Capezzolo --> ", pose_id)
+        print("Sbagliata X --> ", coordinate[0])
+        print("Sbagliata Y --> ", coordinate[1])
         
         if (coordinate[0] > 0):
             x = coordinate[0] - (coordinate[0]*0.06896)
@@ -230,8 +233,8 @@ def camera_callback(image_color, image_depth, model_infos):
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])
 
-        # print("Model X --> ", coordinate[0])
-        # print("Model Y --> ", coordinate[1])
+        print("Corretta X --> ", coordinate[0])
+        print("Corretta Y --> ", coordinate[1])
         # print("Model Z --> ", coordinate[2])
 
         angle = rect[2] + 90 if rect[1][0] < rect[1][1] else rect[2]
@@ -281,7 +284,7 @@ def camera_callback(image_color, image_depth, model_infos):
             raise ValueError("Unknown pose id: {}".format(pose_id))
 
         # print("Angoli: ")
-        print("Yaw: ", yaw)
+        # print("Yaw: ", yaw)
         # print("Pitch: ", pitch)
         # print("Roll: ", roll)
         # print("\n\n\n")
