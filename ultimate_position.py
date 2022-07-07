@@ -227,8 +227,8 @@ def camera_callback(image_color, image_depth, model_infos):
         #else:
          #   y = coordinate[1] + ((-0.5580 - coordinate[1])*0.06)
             
-        coordinate[0] = x
-        coordinate[1] = y
+        #coordinate[0] = x
+        #coordinate[1] = y
         # print("Size0 ", model_size[0])
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])
