@@ -301,8 +301,8 @@ def camera_callback(image_color, image_depth, model_infos):
         output.x = coordinate[0]
         output.y = coordinate[1]
         output.z = coordinate[2]
-        output.r = yaw
-        output.p = 3.14
+        output.r = -1.5707
+        output.p = yaw
         output.y_1 = 0
         output.type = clss_id
         output.gWidth = gripper 
