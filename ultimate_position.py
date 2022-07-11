@@ -33,23 +33,23 @@ from gazebo_msgs.srv import GetModelState
 
 PKG_PATH = os.path.dirname(os.path.abspath(__file__))
 MODELS_PATH = os.path.join(os.path.dirname(os.path.abspath(
-    __file__)), "..", "models")  #lo togliamo perchè harcodiamo le dimensioni
+    __file__)), "..", "models")  # lo togliamo perchè harcodiamo le dimensioni
 
 #1 -0,15
-#2 -0,05
+# 2 -0,05
 
 MODELS = [
     "X1-Y1-Z2",
     "X1-Y2-Z1",
     "X1-Y2-Z2",
-    "X1-Y2-Z2-CHAMFER", #------------------------------
+    "X1-Y2-Z2-CHAMFER",  # ------------------------------
     "X1-Y2-Z2-TWINFILLET",
-    "X1-Y3-Z2", #this
-    "X1-Y3-Z2-FILLET", #-------------------------
+    "X1-Y3-Z2",  # this
+    "X1-Y3-Z2-FILLET",  # -------------------------
     "X1-Y4-Z1",
-    "X1-Y4-Z2", #this
+    "X1-Y4-Z2",  # this
     "X2-Y2-Z2",
-    "X2-Y2-Z2-FILLET"] #---------------------------
+    "X2-Y2-Z2-FILLET"]  # ---------------------------
 
 POSES = ["U", "D", "N", "S", "E", "W"]
 
@@ -59,6 +59,25 @@ size1 = [0.03100000135600567, 0.06300000101327896, 0.06300000101327896, 0.063000
          0.0950000062584877, 0.0950000062584877, 0.12700000405311584, 0.12700000405311584, 0.06300000101327896, 0.06300000101327896]
 size2 = [0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262,
          0.05700000375509262, 0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262]
+
+
+def get_depth_avg(depth, x1, x2, y1, y2):
+    deltaX = 1
+    deltaY = 1
+    counter = 0
+    avg = 0
+    i = x1
+    while(i < x2):
+        j = y1
+        while (j < y2):
+            avg += 0.805299 - get_depth_height(depth, i, j)
+            j += deltaY
+            counter += 1
+        i += deltaX
+    avg = avg/counter
+    print("--Media altezza: ", avg)
+    return avg
+
 
 # lo togliamo perchè harcodiamo le dimensioni
 def get_model_size(model_name, models_path="models"):
@@ -124,6 +143,25 @@ def camera_callback(image_color, image_depth, model_infos):
 
         # find the smallest rotated rectangle that contains the contour
         rect = cv2.minAreaRect(contour)
+
+        # ADD CONTROL OF THE AMBIGUITY IN ROTATION
+
+        print("Rect", rect)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         angle = rect[2]
         M = cv2.getRotationMatrix2D(rect[0], angle, 1)
 
@@ -215,18 +253,17 @@ def camera_callback(image_color, image_depth, model_infos):
         # print("Capezzolo --> ", pose_id)
         # print("Sbagliata X --> ", coordinate[0])
         # print("Sbagliata Y --> ", coordinate[1])
-        
+
         if (coordinate[0] > 0):
             x = coordinate[0] - (coordinate[0]*0.06896)
         else:
             x = coordinate[0] - (coordinate[0]*0.05872)
 
-        
         if (coordinate[1] > -0.558000):
             y = coordinate[1] + ((-0.5580 - coordinate[1])*0.06)
         else:
             y = coordinate[1] + ((-0.5580 - coordinate[1])*0.06)
-            
+
         coordinate[0] = x
         coordinate[1] = y
         # print("Size0 ", model_size[0])
@@ -244,7 +281,7 @@ def camera_callback(image_color, image_depth, model_infos):
         yaw = (angle/180 * math.pi) + math.pi/2
 
         pitch = 0
-        roll = 0  
+        roll = 0
 
         # Calculate the object quaternion
         if pose_id == 0:    # UP
@@ -290,12 +327,10 @@ def camera_callback(image_color, image_depth, model_infos):
         # print("Roll: ", roll)
         # print("\n\n\n")
 
-
-        if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8 :
+        if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
             gripper = -0.16
-        else :
+        else:
             gripper = 0.17
-
 
         # print("Gripper: ", gripper)
         # todo rivedere rotazione
@@ -306,10 +341,11 @@ def camera_callback(image_color, image_depth, model_infos):
         output.p = 0
         output.y_1 = yaw
         output.type = clss_id
-        output.gWidth = gripper 
+        output.gWidth = gripper
 
         pub_model.publish(output)
         time.sleep(1)
+
         """
             VISUALIZATION
         """
@@ -334,7 +370,7 @@ def camera_callback(image_color, image_depth, model_infos):
     # Send the estimated model poses
     # pub_model_states.publish(estimated_model_states)
     image_view = image_color
-    #sys.exit("Ended")
+    sys.exit("Ended")
 
 
 if __name__ == "__main__":
