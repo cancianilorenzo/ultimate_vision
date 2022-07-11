@@ -42,14 +42,14 @@ MODELS = [
     "X1-Y1-Z2",
     "X1-Y2-Z1",
     "X1-Y2-Z2",
-    "X1-Y2-Z2-CHAMFER",
+    "X1-Y2-Z2-CHAMFER", #------------------------------
     "X1-Y2-Z2-TWINFILLET",
-    "X1-Y3-Z2",
-    "X1-Y3-Z2-FILLET",
+    "X1-Y3-Z2", #this
+    "X1-Y3-Z2-FILLET", #-------------------------
     "X1-Y4-Z1",
-    "X1-Y4-Z2",
+    "X1-Y4-Z2", #this
     "X2-Y2-Z2",
-    "X2-Y2-Z2-FILLET"]
+    "X2-Y2-Z2-FILLET"] #---------------------------
 
 POSES = ["U", "D", "N", "S", "E", "W"]
 
@@ -212,9 +212,9 @@ def camera_callback(image_color, image_depth, model_infos):
         coordinate[:2] *= (0.900, 0.900)  # table size
         coordinate = np.dot(camera_frame, coordinate)
         coordinate[2] = model_height
-        print("Capezzolo --> ", pose_id)
-        print("Sbagliata X --> ", coordinate[0])
-        print("Sbagliata Y --> ", coordinate[1])
+        # print("Capezzolo --> ", pose_id)
+        # print("Sbagliata X --> ", coordinate[0])
+        # print("Sbagliata Y --> ", coordinate[1])
         
         if (coordinate[0] > 0):
             x = coordinate[0] - (coordinate[0]*0.06896)
@@ -233,17 +233,18 @@ def camera_callback(image_color, image_depth, model_infos):
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])
 
-        print("Corretta X --> ", coordinate[0])
-        print("Corretta Y --> ", coordinate[1])
+        # print("Corretta X --> ", coordinate[0])
+        # print("Corretta Y --> ", coordinate[1])
         # print("Model Z --> ", coordinate[2])
-
+        # yaw = angle/90*(np.pi/2)
+        # yaw += math.pi
         angle = rect[2] + 90 if rect[1][0] < rect[1][1] else rect[2]
         angle %= 180
         angle = 180 - angle
         yaw = (angle/180 * math.pi) + math.pi/2
 
         pitch = 0
-        roll = 0
+        roll = 0  
 
         # Calculate the object quaternion
         if pose_id == 0:    # UP
@@ -284,7 +285,7 @@ def camera_callback(image_color, image_depth, model_infos):
             raise ValueError("Unknown pose id: {}".format(pose_id))
 
         # print("Angoli: ")
-        # print("Yaw: ", yaw)
+        print("Yaw: ", yaw)
         # print("Pitch: ", pitch)
         # print("Roll: ", roll)
         # print("\n\n\n")
@@ -296,14 +297,14 @@ def camera_callback(image_color, image_depth, model_infos):
             gripper = 0.17
 
 
-        print("Gripper: ", gripper)
+        # print("Gripper: ", gripper)
         # todo rivedere rotazione
         output.x = coordinate[0]
         output.y = coordinate[1]
         output.z = coordinate[2]
-        output.r = -1.5707
-        output.p = yaw
-        output.y_1 = 0
+        output.r = 3.14
+        output.p = 0
+        output.y_1 = yaw
         output.type = clss_id
         output.gWidth = gripper 
 
@@ -333,7 +334,7 @@ def camera_callback(image_color, image_depth, model_infos):
     # Send the estimated model poses
     # pub_model_states.publish(estimated_model_states)
     image_view = image_color
-    sys.exit("Ended")
+    #sys.exit("Ended")
 
 
 if __name__ == "__main__":
@@ -429,9 +430,9 @@ if __name__ == "__main__":
     ts.registerCallback(camera_callback, model_infos)
 
     rate = rospy.Rate(1)
-    image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
+    # image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
     # Visualize results from camera_callback
     while not rospy.is_shutdown():
-        cv2.imshow("Predictions", image_view)
-        cv2.waitKey(1)
+        # cv2.imshow("Predictions", image_view)
+        # cv2.waitKey(1)
         rate.sleep()
