@@ -285,7 +285,7 @@ def camera_callback(image_color, image_depth, model_infos):
             raise ValueError("Unknown pose id: {}".format(pose_id))
 
         # print("Angoli: ")
-        print("Yaw: ", yaw)
+        # print("Yaw: ", yaw)
         # print("Pitch: ", pitch)
         # print("Roll: ", roll)
         # print("\n\n\n")
