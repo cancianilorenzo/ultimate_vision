@@ -15,7 +15,7 @@ import sys
 import time
 
 # import the custom packages
-#import lib.my_utils as my_utils
+# import lib.my_utils as my_utils
 from orientation.model import Orientation
 from ultimate_vision.msg import customMsg as message
 
@@ -35,7 +35,7 @@ PKG_PATH = os.path.dirname(os.path.abspath(__file__))
 MODELS_PATH = os.path.join(os.path.dirname(os.path.abspath(
     __file__)), "..", "models")  # lo togliamo perchè harcodiamo le dimensioni
 
-#1 -0,15
+# 1 -0,15
 # 2 -0,05
 
 MODELS = [
@@ -61,23 +61,6 @@ size2 = [0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.057000
          0.05700000375509262, 0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262]
 
 
-def get_depth_avg(depth, x1, x2, y1, y2):
-    deltaX = 1
-    deltaY = 1
-    counter = 0
-    avg = 0
-    i = x1
-    while(i < x2):
-        j = y1
-        while (j < y2):
-            avg += 0.805299 - get_depth_height(depth, i, j)
-            j += deltaY
-            counter += 1
-        i += deltaX
-    avg = avg/counter
-    print("--Media altezza: ", avg)
-    return avg
-
 
 # lo togliamo perchè harcodiamo le dimensioni
 def get_model_size(model_name, models_path="models"):
@@ -96,6 +79,7 @@ def get_model_size(model_name, models_path="models"):
 
 def camera_callback(image_color, image_depth, model_infos):
     global image_view
+    table = 0.7477615
     image_color = CvBridge().imgmsg_to_cv2(image_color, "bgr8")
     depth = CvBridge().imgmsg_to_cv2(image_depth, "32FC1")
 
@@ -114,9 +98,32 @@ def camera_callback(image_color, image_depth, model_infos):
             continue
 
         x1, y1, x2, y2 = int(x1), int(y1), int(x2), int(y2)
+        print("x1,y1, x2,y1", x1,y1,x2,y2)
+
+        # x_M = int (x1 + ((x2-x1)/2))
+        # y_M = int (y1 + ((y2-y1)/2))
+
+
+        # depth_max_1 = depth[y1:y_M, x1:x_M]
+        # depth_max_2 = depth[y1:y_M, x_M:x2]
+        # depth_max_3 = depth[y_M:y2, x1:x_M]
+        # depth_max_4 = depth[y_M:y2, x_M:x2]
+
+        # image_view = depth_max_3
+
+        # firstq = depth_max_1.max() - table
+        # secondq = depth_max_2.max() - table
+        # thirdq = depth_max_3.max() - table
+        # fourthq = depth_max_4.max() - table
+
+        # print("MAX_Q: ", firstq, secondq, thirdq, fourthq)
+
+
+
 
         # crop the depth image from the bounding box
         depth_crop = depth[y1:y2, x1:x2]
+        
 
         model_info = model_infos[clss_id]
 
@@ -143,26 +150,36 @@ def camera_callback(image_color, image_depth, model_infos):
 
         # find the smallest rotated rectangle that contains the contour
         rect = cv2.minAreaRect(contour)
+        print("CENTRO", rect[0][0])
 
-        # ADD CONTROL OF THE AMBIGUITY IN ROTATION
+        x1 = int (rect[0][0] - rect[1][0])
+        x2 = int (rect[0][0] + rect[1][0])
+        y1 = int (rect[0][1] - rect[1][1])
+        y2 = int (rect[0][1] + rect[1][1])
 
-        print("Rect", rect)
-
-
-
-
-
-
-
+        x_M = int (x1 + ((x2-x1)/2))
+        y_M = int (y1 + ((y2-y1)/2))
 
 
+        depth_max_1 = depth[y1:y_M, x1:x_M]
+        depth_max_2 = depth[y1:y_M, x_M:x2]
+        depth_max_3 = depth[y_M:y2, x1:x_M]
+        depth_max_4 = depth[y_M:y2, x_M:x2]
+
+        #image_view = depth_max_3
+
+        firstq = depth_max_1.max() - table
+        secondq = depth_max_2.max() - table
+        thirdq = depth_max_3.max() - table
+        fourthq = depth_max_4.max() - table
+
+        print("MAX_Q: ", firstq, secondq, thirdq, fourthq)
 
 
-
-
-
+        # print("RECT", rect)
 
         angle = rect[2]
+        print("Angle", angle)
         M = cv2.getRotationMatrix2D(rect[0], angle, 1)
 
         # pad the image to make it square
@@ -322,7 +339,7 @@ def camera_callback(image_color, image_depth, model_infos):
             raise ValueError("Unknown pose id: {}".format(pose_id))
 
         # print("Angoli: ")
-        # print("Yaw: ", yaw)
+        print("Yaw: ", yaw)
         # print("Pitch: ", pitch)
         # print("Roll: ", roll)
         # print("\n\n\n")
@@ -369,7 +386,7 @@ def camera_callback(image_color, image_depth, model_infos):
 
     # Send the estimated model poses
     # pub_model_states.publish(estimated_model_states)
-    image_view = image_color
+    #image_view = image_color
     sys.exit("Ended")
 
 
@@ -384,7 +401,7 @@ if __name__ == "__main__":
     print(f"ultimate_vision 🤖\n\n\n")
     rospy.init_node("ultimate_vision")
 
-    #camera_frame, camera_view, camera_matrix, dist_coeffs = init("kinect")
+    # camera_frame, camera_view, camera_matrix, dist_coeffs = init("kinect")
 
   #################### CAMERA INFO #########################################################################################
     # from sensor_msgs.msg import Image, CameraInfo
@@ -466,9 +483,9 @@ if __name__ == "__main__":
     ts.registerCallback(camera_callback, model_infos)
 
     rate = rospy.Rate(1)
-    # image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
+    image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
     # Visualize results from camera_callback
     while not rospy.is_shutdown():
-        # cv2.imshow("Predictions", image_view)
-        # cv2.waitKey(1)
+        cv2.imshow("Predictions", image_view)
+        cv2.waitKey(1)
         rate.sleep()
