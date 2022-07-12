@@ -1,6 +1,7 @@
 #! /usr/bin/env python3
 
 import os
+import time 
 import cv2
 import math
 import torch
@@ -343,9 +344,10 @@ def camera_callback(image_color, image_depth, model_infos):
         output.type = clss_id
         output.gWidth = gripper
 
+        time.sleep(2.5)
+        print(output)
         pub_model.publish(output)
-        time.sleep(1)
-
+        time.sleep(0.5)
         """
             VISUALIZATION
         """
