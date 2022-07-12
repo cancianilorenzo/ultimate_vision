@@ -62,24 +62,6 @@ size2 = [0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.057000
          0.05700000375509262, 0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262]
 
 
-def get_depth_avg(depth, x1, x2, y1, y2):
-    deltaX = 1
-    deltaY = 1
-    counter = 0
-    avg = 0
-    i = x1
-    while(i < x2):
-        j = y1
-        while (j < y2):
-            avg += 0.805299 - get_depth_height(depth, i, j)
-            j += deltaY
-            counter += 1
-        i += deltaX
-    avg = avg/counter
-    print("--Media altezza: ", avg)
-    return avg
-
-
 # lo togliamo perchè harcodiamo le dimensioni
 def get_model_size(model_name, models_path="models"):
     model_json_path = os.path.join(models_path, model_name, "model.json")
@@ -144,24 +126,6 @@ def camera_callback(image_color, image_depth, model_infos):
 
         # find the smallest rotated rectangle that contains the contour
         rect = cv2.minAreaRect(contour)
-
-        # ADD CONTROL OF THE AMBIGUITY IN ROTATION
-
-        print("Rect", rect)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         angle = rect[2]
         M = cv2.getRotationMatrix2D(rect[0], angle, 1)
@@ -279,44 +243,73 @@ def camera_callback(image_color, image_depth, model_infos):
         angle = rect[2] + 90 if rect[1][0] < rect[1][1] else rect[2]
         angle %= 180
         angle = 180 - angle
-        yaw = (angle/180 * math.pi) + math.pi/2
+        yaw = (angle/180 * math.pi)
+        
+        print("POSE", pose_id)
+        print("YAW",yaw)
 
         pitch = 0
         roll = 0
+        z = coordinate[2]
 
         # Calculate the object quaternion
         if pose_id == 0:    # UP
-            yaw = yaw
+            yaw = yaw + (math.pi/2)
             pitch = 0
-            roll = 0
+            roll = 3.14
         elif pose_id == 1:  # DOWN
             yaw = yaw
             pitch = 0
             roll = math.pi
             if axis == 1:
                 print("IN PIEDI")
+
+
+
+
         elif pose_id == 2:  # NORTH
-            yaw = yaw
-            pitch = math.pi/2
-            roll = 0
+            pitch = yaw + (math.pi/2)
+            roll = math.pi/2 
+            yaw = 0
+            z = size0[clss_id]/2
+
             if axis == 1:
                 print("IN PIEDI")
+
+
+
         elif pose_id == 3:  # SOUTH
-            yaw = yaw
-            pitch = -(math.pi/2)
-            roll = 0
             if axis == 1:
                 print("IN PIEDI")
+            
+            if axis != 1:
+                if yaw > (math.pi/2):
+                    yaw = 0
+                pitch = yaw - (math.pi/2)
+                yaw = 0
+                print("Pitch", pitch)
+                roll = math.pi/2
+                z = size1[clss_id]/2
+            
+
+
+                
         elif pose_id == 4:  # EAST
-            yaw = yaw
-            pitch = 0
-            roll = math.pi/2
+            pitch = yaw - (math.pi/2)
+            yaw = 0
+            print("Pitch", pitch)
+            roll = math.pi/22
+            z = size1[clss_id]/2
             if axis == 1:
                 print("IN PIEDI")
+
+
+
         elif pose_id == 5:  # WEST
-            yaw = yaw
-            pitch = 0
-            roll = -(math.pi/2)
+            pitch = yaw - 3*(math.pi/2)
+            roll = math.pi/2
+            yaw = 0
+            z = size1[clss_id]/2
             if axis == 1:
                 print("IN PIEDI")
         else:
@@ -337,9 +330,9 @@ def camera_callback(image_color, image_depth, model_infos):
         # todo rivedere rotazione
         output.x = coordinate[0]
         output.y = coordinate[1]
-        output.z = coordinate[2]
-        output.r = 3.14
-        output.p = 0
+        output.z = z
+        output.r = roll
+        output.p = pitch
         output.y_1 = yaw
         output.type = clss_id
         output.gWidth = gripper
