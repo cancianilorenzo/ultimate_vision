@@ -253,10 +253,12 @@ def camera_callback(image_color, image_depth, model_infos):
         z = coordinate[2]
 
         # Calculate the object quaternion
-        if pose_id == 0:    # UP
+        if pose_id == 0:    # OK ---- UP
             yaw = yaw + (math.pi/2)
             pitch = 0
             roll = 3.14
+
+
         elif pose_id == 1:  # DOWN
             yaw = yaw
             pitch = 0
@@ -268,37 +270,58 @@ def camera_callback(image_color, image_depth, model_infos):
 
 
         elif pose_id == 2:  # NORTH
-            pitch = yaw + (math.pi/2)
-            roll = math.pi/2 
-            yaw = 0
+            if clss_id == 0:
+                pitch = yaw + (math.pi/2)
+                roll = math.pi/2 
+                yaw = 0
+            else:
+                if 0 < yaw < (math.pi/2):
+                    pitch = yaw + (math.pi/2)
+                else:
+                    pitch = yaw
+                roll = math.pi/2 
+                yaw = 0
             z = size0[clss_id]/2
-
             if axis == 1:
                 print("IN PIEDI")
 
 
 
         elif pose_id == 3:  # SOUTH
-            if axis == 1:
-                print("IN PIEDI")
             
-            if axis != 1:
+            
+            if clss_id == 0:
                 if yaw > (math.pi/2):
                     yaw = 0
-                pitch = yaw - (math.pi/2)
+                pitch = yaw - math.pi
                 yaw = 0
                 print("Pitch", pitch)
-                roll = math.pi/2
-                z = size1[clss_id]/2
+            else:
+                pitch = yaw - (math.pi/2)
+                if(yaw > (math.pi/2)):
+                    print("DEN")
+                    pitch = yaw - math.pi
+            z = size1[clss_id]/2
+            roll = math.pi/2
+            if axis == 1:
+                print("IN PIEDI")
             
 
 
                 
         elif pose_id == 4:  # EAST
-            pitch = yaw - (math.pi/2)
+            if clss_id == 0:
+                pitch = yaw - (math.pi/2)
+            else:
+                if yaw < (math.pi/2):
+                    
+                    pitch = yaw
+                else:
+                    print("DEN")
+                    pitch = yaw - (math.pi/2)
             yaw = 0
             print("Pitch", pitch)
-            roll = math.pi/22
+            roll = math.pi/2
             z = size1[clss_id]/2
             if axis == 1:
                 print("IN PIEDI")
@@ -306,9 +329,14 @@ def camera_callback(image_color, image_depth, model_infos):
 
 
         elif pose_id == 5:  # WEST
-            pitch = yaw - 3*(math.pi/2)
-            roll = math.pi/2
-            yaw = 0
+            if pose_id == 0:
+                pitch = yaw - 3*(math.pi/2)
+                roll = math.pi/2
+                yaw = 0
+            else:
+                pitch = yaw - math.pi
+                roll = math.pi/2
+                yaw = 0
             z = size1[clss_id]/2
             if axis == 1:
                 print("IN PIEDI")
