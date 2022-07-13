@@ -273,28 +273,27 @@ def camera_callback(image_color, image_depth, model_infos):
             if clss_id == 0:
                 pitch = yaw + (math.pi/2)
                 roll = math.pi/2 
-                yaw = 0
             else:
                 if 0 < yaw < (math.pi/2):
                     pitch = yaw + (math.pi/2)
                 else:
                     pitch = yaw
                 roll = math.pi/2 
-                yaw = 0
             z = size0[clss_id]/2
             if axis == 1:
-                print("IN PIEDI")
+                pitch = yaw + (math.pi/2)
+                roll = math.pi/2
+                z = size0[clss_id]/2 
+            yaw = 0
 
 
 
         elif pose_id == 3:  # SOUTH
-            
-            
             if clss_id == 0:
                 if yaw > (math.pi/2):
                     yaw = 0
                 pitch = yaw - math.pi
-                yaw = 0
+                #yaw = 0
                 print("Pitch", pitch)
             else:
                 pitch = yaw - (math.pi/2)
@@ -304,7 +303,12 @@ def camera_callback(image_color, image_depth, model_infos):
             z = size1[clss_id]/2
             roll = math.pi/2
             if axis == 1:
-                print("IN PIEDI")
+               z = size0[clss_id]/2
+               pitch = yaw - (math.pi/2)
+               if(yaw > (math.pi/2)):
+                    pitch = yaw - math.pi
+                
+            yaw = 0
             
 
 
@@ -319,27 +323,33 @@ def camera_callback(image_color, image_depth, model_infos):
                 else:
                     print("DEN")
                     pitch = yaw - (math.pi/2)
-            yaw = 0
+            
             print("Pitch", pitch)
             roll = math.pi/2
             z = size1[clss_id]/2
             if axis == 1:
-                print("IN PIEDI")
+                pitch = yaw - (math.pi/2)
+                z = size0[clss_id]/2
+            yaw = 0
 
 
 
         elif pose_id == 5:  # WEST
-            if pose_id == 0:
+            if pose_id != 0:
                 pitch = yaw - 3*(math.pi/2)
                 roll = math.pi/2
-                yaw = 0
+                #yaw = 0
             else:
                 pitch = yaw - math.pi
                 roll = math.pi/2
-                yaw = 0
+                #yaw = 0
             z = size1[clss_id]/2
             if axis == 1:
                 print("IN PIEDI")
+                pitch = yaw - 3*(math.pi/2)
+                roll = math.pi/2
+                z = size0[clss_id]/2
+            yaw = 0
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
 
