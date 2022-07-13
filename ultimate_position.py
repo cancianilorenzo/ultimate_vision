@@ -36,6 +36,10 @@ PKG_PATH = os.path.dirname(os.path.abspath(__file__))
 MODELS_PATH = os.path.join(os.path.dirname(os.path.abspath(
     __file__)), "..", "models")  # lo togliamo perchè harcodiamo le dimensioni
 
+global camera_matrix
+global dist_coeffs
+
+
 #1 -0,15
 # 2 -0,05
 
@@ -78,6 +82,10 @@ def get_model_size(model_name, models_path="models"):
 
 
 def camera_callback(image_color, image_depth, model_infos):
+
+    # print("DIST", dist_coeffs)
+    # print("Camera M", camera_matrix)
+
     global image_view
     image_color = CvBridge().imgmsg_to_cv2(image_color, "bgr8")
     depth = CvBridge().imgmsg_to_cv2(image_depth, "32FC1")
@@ -86,6 +94,7 @@ def camera_callback(image_color, image_depth, model_infos):
     image_depth = -depth + depth.max()
     image_depth *= 255 / 0.20
     image_depth = cv2.cvtColor(image_depth, cv2.COLOR_GRAY2RGB)
+    gray = image_depth
 
     # CREATE THE ESTIMATED MODEL STATES MESSAGE
     estimated_model_states = ModelStates()
@@ -101,13 +110,28 @@ def camera_callback(image_color, image_depth, model_infos):
         # crop the depth image from the bounding box
         depth_crop = depth[y1:y2, x1:x2]
 
+        # blurred = cv2.GaussianBlur(gray[y1:y2, x1:x2], (5, 5), 0)
+        # _, thresh = cv2.threshold(blurred, 0, 255, cv2.THRESH_OTSU)
+        # contours, _ = cv2.findContours(thresh, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+        # contorno = contours[0]
+        # perimeter = cv2.arcLength(contorno, True)
+        # approx = cv2.approxPolyDP(contorno, 0.05 * perimeter, True)
+        # for point in approx:
+        #     x, y = point[0]
+        #     cv2.circle(blurred, (x, y), 3, (0, 255, 0), -1)
+        # cv2.drawContours(img, [approx], -1, (0, 255, 0))
+        
+        # image_view = blurred
+        # image_view = image_depth
+
+
         model_info = model_infos[clss_id]
 
         depth_max = depth_crop.max()
         depth_min = depth_crop.min()
 
         # Find the contour of the object
-        thresh = depth_max - 0.005
+        thresh = depth_max - 0.025 #0.025
 
 
 #########################FIND RECT WITH THE MIN AREA####################################################
@@ -219,6 +243,8 @@ def camera_callback(image_color, image_depth, model_infos):
         # print("Sbagliata X --> ", coordinate[0])
         # print("Sbagliata Y --> ", coordinate[1])
 
+
+
         if (coordinate[0] > 0):
             x = coordinate[0] - (coordinate[0]*0.06896)
         else:
@@ -231,6 +257,9 @@ def camera_callback(image_color, image_depth, model_infos):
 
         coordinate[0] = x
         coordinate[1] = y
+
+
+
         # print("Size0 ", model_size[0])
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])
@@ -499,9 +528,9 @@ if __name__ == "__main__":
     ts.registerCallback(camera_callback, model_infos)
 
     rate = rospy.Rate(1)
-    # image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
+    image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
     # Visualize results from camera_callback
     while not rospy.is_shutdown():
-        # cv2.imshow("Predictions", image_view)
-        # cv2.waitKey(1)
+        cv2.imshow("Predictions", image_view)
+        cv2.waitKey(1)
         rate.sleep()
