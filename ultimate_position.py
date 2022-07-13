@@ -250,7 +250,7 @@ def camera_callback(image_color, image_depth, model_infos):
 
         pitch = 0
         roll = 0
-        z = coordinate[2]
+        z = coordinate[2]/2
 
         # Calculate the object quaternion
         if pose_id == 0:    # OK ---- UP
