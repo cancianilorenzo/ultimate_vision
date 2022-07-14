@@ -1,7 +1,7 @@
 #! /usr/bin/env python3
 
 import os
-import time 
+import time
 import cv2
 import math
 import torch
@@ -120,18 +120,40 @@ def camera_callback(image_color, image_depth, model_infos):
         #     x, y = point[0]
         #     cv2.circle(blurred, (x, y), 3, (0, 255, 0), -1)
         # cv2.drawContours(img, [approx], -1, (0, 255, 0))
-        
+
         # image_view = blurred
         # image_view = image_depth
-
 
         model_info = model_infos[clss_id]
 
         depth_max = depth_crop.max()
         depth_min = depth_crop.min()
 
+
+## TRY TO AVOID DISTORTION
         # Find the contour of the object
-        thresh = depth_max - 0.025 #0.025
+        thresh = depth_max - 0.025  # 0.025
+
+        contour = np.where(depth_crop < thresh, 255,
+                           0).astype(np.uint8).squeeze()
+        contour, _ = cv2.findContours(
+            contour, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+
+        if len(contour) == 0:
+            print("Error in the contour\n")
+
+        # largest contour
+        contour = contour[np.argmax([len(x) for x in contour], axis=0)]
+
+        # find the smallest rotated rectangle that contains the contour
+        poligon = cv2.minAreaRect(contour)
+
+    ##########################################################################################################################################################################################################################
+
+
+
+ # Find the contour of the object
+        thresh = depth_max - 0.005  # 0.025
 
 
 #########################FIND RECT WITH THE MIN AREA####################################################
@@ -141,7 +163,6 @@ def camera_callback(image_color, image_depth, model_infos):
         contour, _ = cv2.findContours(
             contour, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
 
-        # check if contour >0 aka exist!!
         if len(contour) == 0:
             print("Error in the contour\n")
 
@@ -194,6 +215,8 @@ def camera_callback(image_color, image_depth, model_infos):
                                 interpolation=cv2.INTER_NEAREST)
         depth_crop = np.expand_dims(depth_crop, axis=(0, 3))
 
+    ##############################################################################################################################################################################################################################
+
 
 ########################## CUSTOM CNN ###################################
 
@@ -228,8 +251,8 @@ def camera_callback(image_color, image_depth, model_infos):
 
         # Find the x-y-z coordinates of the object
         coordinate = np.array(
-            [int(rect[0][0] + x1),
-             int(rect[0][1] + y1),
+            [int(poligon[0][0] + x1),
+             int(poligon[0][1] + y1),
              model_height,
              1],
             dtype=np.float32)
@@ -242,8 +265,6 @@ def camera_callback(image_color, image_depth, model_infos):
         # print("Capezzolo --> ", pose_id)
         # print("Sbagliata X --> ", coordinate[0])
         # print("Sbagliata Y --> ", coordinate[1])
-
-
 
         if (coordinate[0] > 0):
             x = coordinate[0] - (coordinate[0]*0.06896)
@@ -258,8 +279,6 @@ def camera_callback(image_color, image_depth, model_infos):
         coordinate[0] = x
         coordinate[1] = y
 
-
-
         # print("Size0 ", model_size[0])
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])
@@ -273,9 +292,9 @@ def camera_callback(image_color, image_depth, model_infos):
         angle %= 180
         angle = 180 - angle
         yaw = (angle/180 * math.pi)
-        
+
         print("POSE", pose_id)
-        print("YAW",yaw)
+        print("YAW", yaw)
 
         pitch = 0
         roll = 0
@@ -287,7 +306,6 @@ def camera_callback(image_color, image_depth, model_infos):
             pitch = 0
             roll = 3.14
 
-
         elif pose_id == 1:  # DOWN
             yaw = yaw
             pitch = 0
@@ -295,27 +313,22 @@ def camera_callback(image_color, image_depth, model_infos):
             if axis == 1:
                 print("IN PIEDI")
 
-
-
-
         elif pose_id == 2:  # NORTH
             if clss_id == 0:
                 pitch = yaw + (math.pi/2)
-                roll = math.pi/2 
+                roll = math.pi/2
             else:
                 if 0 < yaw < (math.pi/2):
                     pitch = yaw + (math.pi/2)
                 else:
                     pitch = yaw
-                roll = math.pi/2 
+                roll = math.pi/2
             z = size0[clss_id]/2
             if axis == 1:
                 pitch = yaw + (math.pi/2)
                 roll = math.pi/2
-                z = size0[clss_id]/2 
+                z = size0[clss_id]/2
             yaw = 0
-
-
 
         elif pose_id == 3:  # SOUTH
             if clss_id == 0:
@@ -332,27 +345,24 @@ def camera_callback(image_color, image_depth, model_infos):
             z = size1[clss_id]/2
             roll = math.pi/2
             if axis == 1:
-               z = size0[clss_id]/2
-               pitch = yaw - (math.pi/2)
-               if(yaw > (math.pi/2)):
+                z = size0[clss_id]/2
+                pitch = yaw - (math.pi/2)
+                if(yaw > (math.pi/2)):
                     pitch = yaw - math.pi
-                
+
             yaw = 0
-            
 
-
-                
         elif pose_id == 4:  # EAST
             if clss_id == 0:
                 pitch = yaw - (math.pi/2)
             else:
                 if yaw < (math.pi/2):
-                    
+
                     pitch = yaw
                 else:
                     print("DEN")
                     pitch = yaw - (math.pi/2)
-            
+
             print("Pitch", pitch)
             roll = math.pi/2
             z = size1[clss_id]/2
@@ -360,8 +370,6 @@ def camera_callback(image_color, image_depth, model_infos):
                 pitch = yaw - (math.pi/2)
                 z = size0[clss_id]/2
             yaw = 0
-
-
 
         elif pose_id == 5:  # WEST
             if pose_id != 0:
@@ -397,7 +405,7 @@ def camera_callback(image_color, image_depth, model_infos):
         # todo rivedere rotazione
         output.x = coordinate[0]
         output.y = coordinate[1]
-        output.z = z
+        output.z = z + 0.05
         output.r = roll
         output.p = pitch
         output.y_1 = yaw
