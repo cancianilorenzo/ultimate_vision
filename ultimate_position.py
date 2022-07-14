@@ -1,7 +1,7 @@
 #! /usr/bin/env python3
 
 import os
-import time 
+import time
 import cv2
 import math
 import torch
@@ -36,6 +36,10 @@ PKG_PATH = os.path.dirname(os.path.abspath(__file__))
 MODELS_PATH = os.path.join(os.path.dirname(os.path.abspath(
     __file__)), "..", "models")  # lo togliamo perchè harcodiamo le dimensioni
 
+global camera_matrix
+global dist_coeffs
+
+
 #1 -0,15
 # 2 -0,05
 
@@ -62,24 +66,6 @@ size2 = [0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.057000
          0.05700000375509262, 0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262]
 
 
-def get_depth_avg(depth, x1, x2, y1, y2):
-    deltaX = 1
-    deltaY = 1
-    counter = 0
-    avg = 0
-    i = x1
-    while(i < x2):
-        j = y1
-        while (j < y2):
-            avg += 0.805299 - get_depth_height(depth, i, j)
-            j += deltaY
-            counter += 1
-        i += deltaX
-    avg = avg/counter
-    print("--Media altezza: ", avg)
-    return avg
-
-
 # lo togliamo perchè harcodiamo le dimensioni
 def get_model_size(model_name, models_path="models"):
     model_json_path = os.path.join(models_path, model_name, "model.json")
@@ -96,6 +82,10 @@ def get_model_size(model_name, models_path="models"):
 
 
 def camera_callback(image_color, image_depth, model_infos):
+
+    # print("DIST", dist_coeffs)
+    # print("Camera M", camera_matrix)
+
     global image_view
     image_color = CvBridge().imgmsg_to_cv2(image_color, "bgr8")
     depth = CvBridge().imgmsg_to_cv2(image_depth, "32FC1")
@@ -104,6 +94,7 @@ def camera_callback(image_color, image_depth, model_infos):
     image_depth = -depth + depth.max()
     image_depth *= 255 / 0.20
     image_depth = cv2.cvtColor(image_depth, cv2.COLOR_GRAY2RGB)
+    gray = image_depth
 
     # CREATE THE ESTIMATED MODEL STATES MESSAGE
     estimated_model_states = ModelStates()
@@ -119,13 +110,50 @@ def camera_callback(image_color, image_depth, model_infos):
         # crop the depth image from the bounding box
         depth_crop = depth[y1:y2, x1:x2]
 
+        # blurred = cv2.GaussianBlur(gray[y1:y2, x1:x2], (5, 5), 0)
+        # _, thresh = cv2.threshold(blurred, 0, 255, cv2.THRESH_OTSU)
+        # contours, _ = cv2.findContours(thresh, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+        # contorno = contours[0]
+        # perimeter = cv2.arcLength(contorno, True)
+        # approx = cv2.approxPolyDP(contorno, 0.05 * perimeter, True)
+        # for point in approx:
+        #     x, y = point[0]
+        #     cv2.circle(blurred, (x, y), 3, (0, 255, 0), -1)
+        # cv2.drawContours(img, [approx], -1, (0, 255, 0))
+
+        # image_view = blurred
+        # image_view = image_depth
+
         model_info = model_infos[clss_id]
 
         depth_max = depth_crop.max()
         depth_min = depth_crop.min()
 
+
+## TRY TO AVOID DISTORTION
         # Find the contour of the object
-        thresh = depth_max - 0.005
+        thresh = depth_max - 0.025  # 0.025
+
+        contour = np.where(depth_crop < thresh, 255,
+                           0).astype(np.uint8).squeeze()
+        contour, _ = cv2.findContours(
+            contour, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+
+        if len(contour) == 0:
+            print("Error in the contour\n")
+
+        # largest contour
+        contour = contour[np.argmax([len(x) for x in contour], axis=0)]
+
+        # find the smallest rotated rectangle that contains the contour
+        poligon = cv2.minAreaRect(contour)
+
+    ##########################################################################################################################################################################################################################
+
+
+
+ # Find the contour of the object
+        thresh = depth_max - 0.005  # 0.025
 
 
 #########################FIND RECT WITH THE MIN AREA####################################################
@@ -135,7 +163,6 @@ def camera_callback(image_color, image_depth, model_infos):
         contour, _ = cv2.findContours(
             contour, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
 
-        # check if contour >0 aka exist!!
         if len(contour) == 0:
             print("Error in the contour\n")
 
@@ -144,24 +171,6 @@ def camera_callback(image_color, image_depth, model_infos):
 
         # find the smallest rotated rectangle that contains the contour
         rect = cv2.minAreaRect(contour)
-
-        # ADD CONTROL OF THE AMBIGUITY IN ROTATION
-
-        print("Rect", rect)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
         angle = rect[2]
         M = cv2.getRotationMatrix2D(rect[0], angle, 1)
@@ -206,6 +215,8 @@ def camera_callback(image_color, image_depth, model_infos):
                                 interpolation=cv2.INTER_NEAREST)
         depth_crop = np.expand_dims(depth_crop, axis=(0, 3))
 
+    ##############################################################################################################################################################################################################################
+
 
 ########################## CUSTOM CNN ###################################
 
@@ -240,8 +251,8 @@ def camera_callback(image_color, image_depth, model_infos):
 
         # Find the x-y-z coordinates of the object
         coordinate = np.array(
-            [int(rect[0][0] + x1),
-             int(rect[0][1] + y1),
+            [int(poligon[0][0] + x1),
+             int(poligon[0][1] + y1),
              model_height,
              1],
             dtype=np.float32)
@@ -267,6 +278,7 @@ def camera_callback(image_color, image_depth, model_infos):
 
         coordinate[0] = x
         coordinate[1] = y
+
         # print("Size0 ", model_size[0])
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])
@@ -279,46 +291,103 @@ def camera_callback(image_color, image_depth, model_infos):
         angle = rect[2] + 90 if rect[1][0] < rect[1][1] else rect[2]
         angle %= 180
         angle = 180 - angle
-        yaw = (angle/180 * math.pi) + math.pi/2
+        yaw = (angle/180 * math.pi)
+
+        print("POSE", pose_id)
+        print("YAW", yaw)
 
         pitch = 0
         roll = 0
+        z = coordinate[2]/2
 
         # Calculate the object quaternion
-        if pose_id == 0:    # UP
-            yaw = yaw
+        if pose_id == 0:    # OK ---- UP
+            yaw = yaw + (math.pi/2)
             pitch = 0
-            roll = 0
+            roll = 3.14
+            z = coordinate[2]/2 
+
         elif pose_id == 1:  # DOWN
             yaw = yaw
             pitch = 0
             roll = math.pi
             if axis == 1:
                 print("IN PIEDI")
+
         elif pose_id == 2:  # NORTH
-            yaw = yaw
-            pitch = math.pi/2
-            roll = 0
+            if clss_id == 0:
+                pitch = yaw + (math.pi/2)
+                roll = math.pi/2
+            else:
+                if 0 < yaw < (math.pi/2):
+                    pitch = yaw + (math.pi/2)
+                else:
+                    pitch = yaw
+                roll = math.pi/2
+            z = size0[clss_id]/2
             if axis == 1:
-                print("IN PIEDI")
+                pitch = yaw + (math.pi/2)
+                roll = math.pi/2
+                z = size0[clss_id]/2
+            yaw = 0
+
         elif pose_id == 3:  # SOUTH
-            yaw = yaw
-            pitch = -(math.pi/2)
-            roll = 0
-            if axis == 1:
-                print("IN PIEDI")
-        elif pose_id == 4:  # EAST
-            yaw = yaw
-            pitch = 0
+            if clss_id == 0:
+                if yaw > (math.pi/2):
+                    yaw = 0
+                pitch = yaw - math.pi
+                #yaw = 0
+                print("Pitch", pitch)
+            else:
+                pitch = yaw - (math.pi/2)
+                if(yaw > (math.pi/2)):
+                    print("DEN")
+                    pitch = yaw - math.pi
+            z = size1[clss_id]/2
             roll = math.pi/2
             if axis == 1:
-                print("IN PIEDI")
+                z = size0[clss_id]/2
+                pitch = yaw - (math.pi/2)
+                if(yaw > (math.pi/2)):
+                    pitch = yaw - math.pi
+
+            yaw = 0
+
+        elif pose_id == 4:  # EAST
+            if clss_id == 0:
+                pitch = yaw - (math.pi/2)
+            else:
+                if yaw < (math.pi/2):
+
+                    pitch = yaw
+                else:
+                    print("DEN")
+                    pitch = yaw - (math.pi/2)
+
+            print("Pitch", pitch)
+            roll = math.pi/2
+            z = size1[clss_id]/2
+            if axis == 1:
+                pitch = yaw - (math.pi/2)
+                z = size0[clss_id]/2
+            yaw = 0
+
         elif pose_id == 5:  # WEST
-            yaw = yaw
-            pitch = 0
-            roll = -(math.pi/2)
+            if pose_id != 0:
+                pitch = yaw - 3*(math.pi/2)
+                roll = math.pi/2
+                #yaw = 0
+            else:
+                pitch = yaw - math.pi
+                roll = math.pi/2
+                #yaw = 0
+            z = size1[clss_id]/2
             if axis == 1:
                 print("IN PIEDI")
+                pitch = yaw - 3*(math.pi/2)
+                roll = math.pi/2
+                z = size0[clss_id]/2
+            yaw = 0
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
 
@@ -337,14 +406,14 @@ def camera_callback(image_color, image_depth, model_infos):
         # todo rivedere rotazione
         output.x = coordinate[0]
         output.y = coordinate[1]
-        output.z = coordinate[2]
-        output.r = 3.14
-        output.p = 0
+        output.z = z
+        output.r = roll
+        output.p = pitch
         output.y_1 = yaw
         output.type = clss_id
         output.gWidth = gripper
 
-        time.sleep(2.5)
+        time.sleep(1)
         print(output)
         pub_model.publish(output)
         time.sleep(0.5)
@@ -353,16 +422,16 @@ def camera_callback(image_color, image_depth, model_infos):
         """
 
         # visualize the yolo bounding box
-        cv2.rectangle(image_color, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        cv2.rectangle(image_color, (x1, y1), (x2, y2), (255, 255, 255), 1)
 
-        # visualize silhouette
-        box = np.int0(cv2.boxPoints(rect) + (x1, y1))
-        cv2.drawContours(image_color, [box], 0, (0, 0, 255), 2)
+        # # visualize silhouette
+        # box = np.int0(cv2.boxPoints(poligon) + (x1, y1))
+        # cv2.drawContours(image_color, [box], 0, (255, 255, 255), 2)
 
         # visualize the pose
         text = f"{pose_id}"
-        cv2.putText(image_color, text, (x1, y1-5),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 0), 1)
+        cv2.putText(image_color, text, (x1+10, y1-5),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
 
         # visualize the class
         text = f"{model_info['name']} {clss_conf:.2f}"
@@ -468,9 +537,9 @@ if __name__ == "__main__":
     ts.registerCallback(camera_callback, model_infos)
 
     rate = rospy.Rate(1)
-    # image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
+    image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
     # Visualize results from camera_callback
     while not rospy.is_shutdown():
-        # cv2.imshow("Predictions", image_view)
-        # cv2.waitKey(1)
+        cv2.imshow("Predictions", image_view)
+        cv2.waitKey(1)
         rate.sleep()
