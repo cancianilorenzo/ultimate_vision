@@ -305,6 +305,7 @@ def camera_callback(image_color, image_depth, model_infos):
             yaw = yaw + (math.pi/2)
             pitch = 0
             roll = 3.14
+            z = coordinate[2]/2 
 
         elif pose_id == 1:  # DOWN
             yaw = yaw
@@ -405,14 +406,14 @@ def camera_callback(image_color, image_depth, model_infos):
         # todo rivedere rotazione
         output.x = coordinate[0]
         output.y = coordinate[1]
-        output.z = z + 0.05
+        output.z = z
         output.r = roll
         output.p = pitch
         output.y_1 = yaw
         output.type = clss_id
         output.gWidth = gripper
 
-        time.sleep(2.5)
+        time.sleep(1)
         print(output)
         pub_model.publish(output)
         time.sleep(0.5)
@@ -421,16 +422,16 @@ def camera_callback(image_color, image_depth, model_infos):
         """
 
         # visualize the yolo bounding box
-        cv2.rectangle(image_color, (x1, y1), (x2, y2), (0, 255, 0), 2)
+        cv2.rectangle(image_color, (x1, y1), (x2, y2), (255, 255, 255), 1)
 
-        # visualize silhouette
-        box = np.int0(cv2.boxPoints(rect) + (x1, y1))
-        cv2.drawContours(image_color, [box], 0, (0, 0, 255), 2)
+        # # visualize silhouette
+        # box = np.int0(cv2.boxPoints(poligon) + (x1, y1))
+        # cv2.drawContours(image_color, [box], 0, (255, 255, 255), 2)
 
         # visualize the pose
         text = f"{pose_id}"
-        cv2.putText(image_color, text, (x1, y1-5),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 0), 1)
+        cv2.putText(image_color, text, (x1+10, y1-5),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
 
         # visualize the class
         text = f"{model_info['name']} {clss_conf:.2f}"
