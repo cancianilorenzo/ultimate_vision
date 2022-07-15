@@ -294,31 +294,29 @@ def camera_callback(image_color, image_depth    ):
             roll = math.pi/2
             z = size1[clss_id]/2
             if axis == 1:
-                pitch = yaw + (math.pi/2)
+                angleOK = (abs(angleOK) * math.pi)/180 
+                print("ANGLEOK: ", angleOK)
+                pitch = -math.pi + (angleOK)
+                print("Pitch", pitch)
                 roll = math.pi/2
                 z = size0[clss_id]/2
             yaw = 0
+
 
         elif pose_id == 3:  # SOUTH
             angleOK = (abs(angleOK) * math.pi)/180 
             print("ANGLEOK: ", angleOK)
             pitch = (angleOK)
-
             print("Pitch", pitch)
             roll = math.pi/2
             z = size1[clss_id]/2
             if axis == 1:
                 z = size0[clss_id]/2
-                pitch = yaw - (math.pi/2)
-                if(yaw > (math.pi/2)):
-                    pitch = yaw - math.pi
-
             yaw = 0
 
 
 
         elif pose_id == 4:  # EAST
-
             angleOK = (abs(angleOK) * math.pi)/180 
             print("ANGLEOK: ", angleOK)
             pitch = angleOK + math.pi/2
@@ -327,9 +325,15 @@ def camera_callback(image_color, image_depth    ):
             roll = math.pi/2
             z = size1[clss_id]/2
             if axis == 1:
-                pitch = yaw - (math.pi/2)
+                angleOK = (abs(angleOK) * math.pi)/180 
+                print("ANGLEOK: ", angleOK)
+                pitch = angleOK + math.pi/2
+                print("Pitch", pitch)
+                roll = math.pi/2
                 z = size0[clss_id]/2
             yaw = 0
+
+
 
         elif pose_id == 5:  # WEST
             angleOK = (abs(angleOK) * math.pi)/180 
@@ -340,8 +344,10 @@ def camera_callback(image_color, image_depth    ):
             roll = math.pi/2
             z = size1[clss_id]/2
             if axis == 1:
-                print("IN PIEDI")
-                pitch = yaw - 3*(math.pi/2)
+                angleOK = (abs(angleOK) * math.pi)/180 
+                print("ANGLEOK: ", angleOK)
+                pitch = angleOK - math.pi/2
+                print("Pitch", pitch)
                 roll = math.pi/2
                 z = size0[clss_id]/2
             yaw = 0
