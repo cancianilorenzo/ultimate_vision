@@ -205,8 +205,8 @@ def camera_callback(image_color, image_depth, model_infos):
         # find the smallest rotated rectangle that contains the contour
         rect = cv2.minAreaRect(contour)
 
-        angle = rect[2]
-        M = cv2.getRotationMatrix2D(rect[0], angle, 1)
+        angleOK = rect[2]
+        M = cv2.getRotationMatrix2D(rect[0], angleOK, 1)
 
         # pad the image to make it square
         h, w = depth_crop.shape
@@ -348,16 +348,13 @@ def camera_callback(image_color, image_depth, model_infos):
                 print("IN PIEDI")
 
         elif pose_id == 2:  # NORTH
-            if clss_id == 0:
-                pitch = yaw + (math.pi/2)
-                roll = math.pi/2
-            else:
-                if 0 < yaw < (math.pi/2):
-                    pitch = yaw + (math.pi/2)
-                else:
-                    pitch = yaw
-                roll = math.pi/2
-            z = size0[clss_id]/2
+            angleOK = (abs(angleOK) * math.pi)/180 
+            print("ANGLEOK: ", angleOK)
+            pitch = -math.pi + (angleOK)
+
+            print("Pitch", pitch)
+            roll = math.pi/2
+            z = size1[clss_id]/2
             if axis == 1:
                 pitch = yaw + (math.pi/2)
                 roll = math.pi/2
@@ -365,19 +362,13 @@ def camera_callback(image_color, image_depth, model_infos):
             yaw = 0
 
         elif pose_id == 3:  # SOUTH
-            if clss_id == 0:
-                if yaw > (math.pi/2):
-                    yaw = 0
-                pitch = yaw - math.pi
-                #yaw = 0
-                print("Pitch", pitch)
-            else:
-                pitch = yaw - (math.pi/2)
-                if(yaw > (math.pi/2)):
-                    print("DEN")
-                    pitch = yaw - math.pi
-            z = size1[clss_id]/2
+            angleOK = (abs(angleOK) * math.pi)/180 
+            print("ANGLEOK: ", angleOK)
+            pitch = (angleOK)
+
+            print("Pitch", pitch)
             roll = math.pi/2
+            z = size1[clss_id]/2
             if axis == 1:
                 z = size0[clss_id]/2
                 pitch = yaw - (math.pi/2)
@@ -386,16 +377,13 @@ def camera_callback(image_color, image_depth, model_infos):
 
             yaw = 0
 
-        elif pose_id == 4:  # EAST
-            if clss_id == 0:
-                pitch = yaw - (math.pi/2)
-            else:
-                if yaw < (math.pi/2):
 
-                    pitch = yaw
-                else:
-                    print("DEN")
-                    pitch = yaw - (math.pi/2)
+
+        elif pose_id == 4:  # EAST
+
+            angleOK = (abs(angleOK) * math.pi)/180 
+            print("ANGLEOK: ", angleOK)
+            pitch = angleOK + math.pi/2
 
             print("Pitch", pitch)
             roll = math.pi/2
@@ -406,14 +394,12 @@ def camera_callback(image_color, image_depth, model_infos):
             yaw = 0
 
         elif pose_id == 5:  # WEST
-            if pose_id != 0:
-                pitch = yaw - 3*(math.pi/2)
-                roll = math.pi/2
-                #yaw = 0
-            else:
-                pitch = yaw - math.pi
-                roll = math.pi/2
-                #yaw = 0
+            angleOK = (abs(angleOK) * math.pi)/180 
+            print("ANGLEOK: ", angleOK)
+            pitch = angleOK - math.pi/2
+
+            print("Pitch", pitch)
+            roll = math.pi/2
             z = size1[clss_id]/2
             if axis == 1:
                 print("IN PIEDI")
@@ -423,7 +409,6 @@ def camera_callback(image_color, image_depth, model_infos):
             yaw = 0
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
-
         # print("Angoli: ")
         # print("Yaw: ", yaw)
         # print("Pitch: ", pitch)

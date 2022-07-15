@@ -66,22 +66,7 @@ size2 = [0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.057000
          0.05700000375509262, 0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262]
 
 
-# lo togliamo perchè harcodiamo le dimensioni
-def get_model_size(model_name, models_path="models"):
-    model_json_path = os.path.join(models_path, model_name, "model.json")
-    # make path absolute
-    model_json_path = os.path.abspath(model_json_path)
-    model_json = json.load(open(model_json_path, "r"))
-    corners = np.array(model_json["corners"])
-
-    x = np.max(corners[:, 0]) - np.min(corners[:, 0])
-    y = np.max(corners[:, 1]) - np.min(corners[:, 1])
-    z = np.max(corners[:, 2]) - np.min(corners[:, 2])
-
-    return x, y, z
-
-
-def camera_callback(image_color, image_depth, model_infos):
+def camera_callback(image_color, image_depth    ):
 
     # print("DIST", dist_coeffs)
     # print("Camera M", camera_matrix)
@@ -110,21 +95,6 @@ def camera_callback(image_color, image_depth, model_infos):
         # crop the depth image from the bounding box
         depth_crop = depth[y1:y2, x1:x2]
 
-        # blurred = cv2.GaussianBlur(gray[y1:y2, x1:x2], (5, 5), 0)
-        # _, thresh = cv2.threshold(blurred, 0, 255, cv2.THRESH_OTSU)
-        # contours, _ = cv2.findContours(thresh, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
-        # contorno = contours[0]
-        # perimeter = cv2.arcLength(contorno, True)
-        # approx = cv2.approxPolyDP(contorno, 0.05 * perimeter, True)
-        # for point in approx:
-        #     x, y = point[0]
-        #     cv2.circle(blurred, (x, y), 3, (0, 255, 0), -1)
-        # cv2.drawContours(img, [approx], -1, (0, 255, 0))
-
-        # image_view = blurred
-        # image_view = image_depth
-
-        model_info = model_infos[clss_id]
 
         depth_max = depth_crop.max()
         depth_min = depth_crop.min()
@@ -172,8 +142,9 @@ def camera_callback(image_color, image_depth, model_infos):
         # find the smallest rotated rectangle that contains the contour
         rect = cv2.minAreaRect(contour)
 
-        angle = rect[2]
-        M = cv2.getRotationMatrix2D(rect[0], angle, 1)
+        angleOK = rect[2]
+        print("ANGLE: ", angleOK)
+        M = cv2.getRotationMatrix2D(rect[0], angleOK, 1)
 
         # pad the image to make it square
         h, w = depth_crop.shape
@@ -228,7 +199,7 @@ def camera_callback(image_color, image_depth, model_infos):
 
 ########################## CUSTOM CNN ###################################
 
-        model_size = model_info["size"]  # Andrà tolto perchè harcodato
+        # model_size = model_info["size"]  # Andrà tolto perchè harcodato
 
         model_height = depth_max - depth_min
         # print("MAX: ", depth_crop_max)
@@ -294,7 +265,7 @@ def camera_callback(image_color, image_depth, model_infos):
         yaw = (angle/180 * math.pi)
 
         print("POSE", pose_id)
-        print("YAW", yaw)
+        # print("YAW", yaw)
 
         pitch = 0
         roll = 0
@@ -315,16 +286,13 @@ def camera_callback(image_color, image_depth, model_infos):
                 print("IN PIEDI")
 
         elif pose_id == 2:  # NORTH
-            if clss_id == 0:
-                pitch = yaw + (math.pi/2)
-                roll = math.pi/2
-            else:
-                if 0 < yaw < (math.pi/2):
-                    pitch = yaw + (math.pi/2)
-                else:
-                    pitch = yaw
-                roll = math.pi/2
-            z = size0[clss_id]/2
+            angleOK = (abs(angleOK) * math.pi)/180 
+            print("ANGLEOK: ", angleOK)
+            pitch = -math.pi + (angleOK)
+
+            print("Pitch", pitch)
+            roll = math.pi/2
+            z = size1[clss_id]/2
             if axis == 1:
                 pitch = yaw + (math.pi/2)
                 roll = math.pi/2
@@ -332,19 +300,13 @@ def camera_callback(image_color, image_depth, model_infos):
             yaw = 0
 
         elif pose_id == 3:  # SOUTH
-            if clss_id == 0:
-                if yaw > (math.pi/2):
-                    yaw = 0
-                pitch = yaw - math.pi
-                #yaw = 0
-                print("Pitch", pitch)
-            else:
-                pitch = yaw - (math.pi/2)
-                if(yaw > (math.pi/2)):
-                    print("DEN")
-                    pitch = yaw - math.pi
-            z = size1[clss_id]/2
+            angleOK = (abs(angleOK) * math.pi)/180 
+            print("ANGLEOK: ", angleOK)
+            pitch = (angleOK)
+
+            print("Pitch", pitch)
             roll = math.pi/2
+            z = size1[clss_id]/2
             if axis == 1:
                 z = size0[clss_id]/2
                 pitch = yaw - (math.pi/2)
@@ -353,16 +315,13 @@ def camera_callback(image_color, image_depth, model_infos):
 
             yaw = 0
 
-        elif pose_id == 4:  # EAST
-            if clss_id == 0:
-                pitch = yaw - (math.pi/2)
-            else:
-                if yaw < (math.pi/2):
 
-                    pitch = yaw
-                else:
-                    print("DEN")
-                    pitch = yaw - (math.pi/2)
+
+        elif pose_id == 4:  # EAST
+
+            angleOK = (abs(angleOK) * math.pi)/180 
+            print("ANGLEOK: ", angleOK)
+            pitch = angleOK + math.pi/2
 
             print("Pitch", pitch)
             roll = math.pi/2
@@ -373,14 +332,12 @@ def camera_callback(image_color, image_depth, model_infos):
             yaw = 0
 
         elif pose_id == 5:  # WEST
-            if pose_id != 0:
-                pitch = yaw - 3*(math.pi/2)
-                roll = math.pi/2
-                #yaw = 0
-            else:
-                pitch = yaw - math.pi
-                roll = math.pi/2
-                #yaw = 0
+            angleOK = (abs(angleOK) * math.pi)/180 
+            print("ANGLEOK: ", angleOK)
+            pitch = angleOK - math.pi/2
+
+            print("Pitch", pitch)
+            roll = math.pi/2
             z = size1[clss_id]/2
             if axis == 1:
                 print("IN PIEDI")
@@ -425,8 +382,8 @@ def camera_callback(image_color, image_depth, model_infos):
         cv2.rectangle(image_color, (x1, y1), (x2, y2), (255, 255, 255), 1)
 
         # # visualize silhouette
-        # box = np.int0(cv2.boxPoints(poligon) + (x1, y1))
-        # cv2.drawContours(image_color, [box], 0, (255, 255, 255), 2)
+        box = np.int0(cv2.boxPoints(rect) + (x1, y1))
+        cv2.drawContours(image_color, [box], 0, (255, 255, 255), 2)
 
         # visualize the pose
         text = f"{pose_id}"
@@ -434,12 +391,10 @@ def camera_callback(image_color, image_depth, model_infos):
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
 
         # visualize the class
-        text = f"{model_info['name']} {clss_conf:.2f}"
+        text = f"{MODELS[clss_id]} {clss_conf:.2f}"
         cv2.putText(image_color, text, (x1, y2+10),
                     cv2.FONT_HERSHEY_PLAIN, 1, (0, 0, 0), 1)
 
-    # Send the estimated model poses
-    # pub_model_states.publish(estimated_model_states)
     image_view = image_color
     sys.exit("Ended")
 
@@ -458,8 +413,6 @@ if __name__ == "__main__":
     #camera_frame, camera_view, camera_matrix, dist_coeffs = init("kinect")
 
   #################### CAMERA INFO #########################################################################################
-    # from sensor_msgs.msg import Image, CameraInfo
-    # from gazebo_msgs.srv import GetModelState
     camera_info = rospy.wait_for_message(
         "/camera/color/camera_info", CameraInfo)
     rospy.wait_for_service("/gazebo/get_model_state")
@@ -483,7 +436,6 @@ if __name__ == "__main__":
 
 ############################## END CAMERA POSE ###########################################################################################################
 
-    # camera_pose = my_utils.rob2cam(camera_state.pose)  # Convert to camera axis convention
 
     # Build camera reference frame
     camera_frame = np.zeros((4, 4), dtype=np.float64)
@@ -521,20 +473,13 @@ if __name__ == "__main__":
     custom_cnn.load_state_dict(torch.load(
         f"{PKG_PATH}/orientation/last.pt", map_location=device))
 
-    model_infos = []
-    for model in MODELS:
-        model_infos.append({
-            "name": model,
-            "size": get_model_size(f"{model}", f"{PKG_PATH}/models")
-        })
-
     pub_model = rospy.Publisher('brick', message, queue_size=10000)
 
     sub_image = message_filters.Subscriber("/camera/color/image_raw", Image)
     sub_depth = message_filters.Subscriber("/camera/depth/image_raw", Image)
     ts = message_filters.TimeSynchronizer(
         [sub_image, sub_depth], 1, reset=True)  # exact sync
-    ts.registerCallback(camera_callback, model_infos)
+    ts.registerCallback(camera_callback)
 
     rate = rospy.Rate(1)
     image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
