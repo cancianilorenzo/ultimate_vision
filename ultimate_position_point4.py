@@ -447,37 +447,37 @@ def camera_callback(image_color, image_depth, model_infos):
         output.gWidth = gripper
 
         if (clss_id == 9 and output0.type == -1):
-            output0 = output
+            output0 = copy.deepcopy(output)
         elif (clss_id == 9 and output1.type == -1):
-            output1 = output
+            output1 = copy.deepcopy(output)
         elif (clss_id == 5 and output2.type == -1):
-            output2 = output
+            output2 = copy.deepcopy(output)
         elif (clss_id == 5 and output3.type == -1):
-            output3 = output
+            output3 = copy.deepcopy(output)
         elif (clss_id == 5 and output4.type == -1):
-            output4 = output
+            output4 = copy.deepcopy(output)
         elif (clss_id == 5 and output5.type == -1):
-            output5 = output
+            output5 = copy.deepcopy(output)
         elif (clss_id == 7 and output6.type == -1):
-            output6 = output
+            output6 = copy.deepcopy(output)
         elif (clss_id == 7 and output7.type == -1):
-            output7 = output
+            output7 = copy.deepcopy(output)
         elif (clss_id == 7 and output8.type == -1):
-            output8 = output
+            output8 = copy.deepcopy(output)
         elif (clss_id == 7 and output9.type == -1):
-            output9 = output
+            output9 = copy.deepcopy(output)
         elif (clss_id == 9 and output10.type == -1):
-            output10 = output
+            output10 = copy.deepcopy(output)
         elif (clss_id == 9 and output11.type == -1):
-            output11 = output
+            output11 = copy.deepcopy(output)
         elif (clss_id == 4 and output12.type == -1):
-            output12 = output
+            output12 = copy.deepcopy(output)
         elif (clss_id == 4 and output13.type == -1):
-            output13 = output
+            output13 = copy.deepcopy(output)
         elif (clss_id == 4 and output14.type == -1):
-            output14 = output
+            output14 = copy.deepcopy(output)
         elif (clss_id == 3 and output14.type == -1):
-            output15 = output
+            output15 = copy.deepcopy(output)
         else:
             print("Errore!! Blocchi errati per il castello!")
 
