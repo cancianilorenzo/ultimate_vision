@@ -515,6 +515,38 @@ def camera_callback(image_color, image_depth, model_infos):
     # Send the estimated model poses
     # pub_model_states.publish(estimated_model_states)
     # index_aux = 0
+    pub_model.publish(output0)
+    time.sleep(0.5)
+    pub_model.publish(output1)
+    time.sleep(0.5)
+    pub_model.publish(output2)
+    time.sleep(0.5)
+    pub_model.publish(output3)
+    time.sleep(0.5)
+    pub_model.publish(output4)
+    time.sleep(0.5)
+    pub_model.publish(output5)
+    time.sleep(0.5)
+    pub_model.publish(output6)
+    time.sleep(0.5)
+    pub_model.publish(output7)
+    time.sleep(0.5)
+    pub_model.publish(output8)
+    time.sleep(0.5)
+    pub_model.publish(output9)
+    time.sleep(0.5)
+    pub_model.publish(output10)
+    time.sleep(0.5)
+    pub_model.publish(output11)
+    time.sleep(0.5)
+    pub_model.publish(output12)
+    time.sleep(0.5)
+    pub_model.publish(output13)
+    time.sleep(0.5)
+    pub_model.publish(output14)
+    time.sleep(0.5)
+    pub_model.publish(output15)
+
     image_view = image_color
 
     #select two class 9 blocks
