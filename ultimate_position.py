@@ -81,8 +81,6 @@ def camera_callback(image_color, image_depth    ):
     image_depth = cv2.cvtColor(image_depth, cv2.COLOR_GRAY2RGB)
     gray = image_depth
 
-    # CREATE THE ESTIMATED MODEL STATES MESSAGE
-    estimated_model_states = ModelStates()
     output = message()
 
     res = yolo(image_depth).pandas()
@@ -118,7 +116,7 @@ def camera_callback(image_color, image_depth    ):
         # find the smallest rotated rectangle that contains the contour
         poligon = cv2.minAreaRect(contour)
 
-    ##########################################################################################################################################################################################################################
+##########################################################################################################################################################################################################################
 
 
 
@@ -178,8 +176,8 @@ def camera_callback(image_color, image_depth    ):
 
 ########################################################################## END MIN AREA RECT #########################################
 
-        if depth_crop is None:  # Object was not found
-            continue
+        # if depth_crop is None:  # Object was not found
+        #     continue
 
         # Resize the cropped depth image to a 32x32 image
         depth_crop = cv2.resize(depth_crop, (32, 32),
@@ -207,7 +205,6 @@ def camera_callback(image_color, image_depth    ):
         # print("model_height: ", model_height)
         # print("model_size: ", model_size[0])
 
-        # non ci serve, va rivisto
         if pose_id == 0:  # up
             axis = 2
         elif pose_id == 1:  # down
@@ -220,7 +217,6 @@ def camera_callback(image_color, image_depth    ):
                 axis = 1  # potrebbe essere y,
                 # print("Asse 1\n")
 
-        # Find the x-y-z coordinates of the object
         coordinate = np.array(
             [int(poligon[0][0] + x1),
              int(poligon[0][1] + y1),
