@@ -276,80 +276,69 @@ def camera_callback(image_color, image_depth    ):
             yaw = yaw + (math.pi/2)
             pitch = 0
             roll = 3.14
-            z = coordinate[2]/2 
+            z = size2[clss_id]/2 
+            if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
+                gripper = -0.16
+            else:
+                gripper = 0.17
 
         elif pose_id == 1:  # DOWN
             yaw = yaw
             pitch = 0
             roll = math.pi
-            if axis == 1:
-                print("IN PIEDI")
+            z = size2[clss_id]/2 
+            if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
+                gripper = -0.16
+            else:
+                gripper = 0.17
 
         elif pose_id == 2:  # NORTH
             angleOK = (abs(angleOK) * math.pi)/180 
-            print("ANGLEOK: ", angleOK)
             pitch = -math.pi + (angleOK)
-
-            print("Pitch", pitch)
             roll = math.pi/2
-            z = size1[clss_id]/2
+            gripper = size1[clss_id]
+            z = size0[clss_id]/2
             if axis == 1:
-                angleOK = (abs(angleOK) * math.pi)/180 
-                print("ANGLEOK: ", angleOK)
-                pitch = -math.pi + (angleOK)
-                print("Pitch", pitch)
-                roll = math.pi/2
-                z = size0[clss_id]/2
+                z = size1[clss_id]/2
+                gripper = size0[clss_id]
             yaw = 0
 
 
         elif pose_id == 3:  # SOUTH
             angleOK = (abs(angleOK) * math.pi)/180 
-            print("ANGLEOK: ", angleOK)
             pitch = (angleOK)
-            print("Pitch", pitch)
             roll = math.pi/2
-            z = size1[clss_id]/2
+            gripper = size1[clss_id]
+            z = size0[clss_id]/2
             if axis == 1:
-                z = size0[clss_id]/2
+                z = size1[clss_id]/2
+                gripper = size0[clss_id]
             yaw = 0
 
 
 
         elif pose_id == 4:  # EAST
             angleOK = (abs(angleOK) * math.pi)/180 
-            print("ANGLEOK: ", angleOK)
             pitch = angleOK + math.pi/2
-
-            print("Pitch", pitch)
             roll = math.pi/2
-            z = size1[clss_id]/2
+            gripper = size1[clss_id]
+            z = size0[clss_id]/2
             if axis == 1:
-                angleOK = (abs(angleOK) * math.pi)/180 
-                print("ANGLEOK: ", angleOK)
-                pitch = angleOK + math.pi/2
-                print("Pitch", pitch)
-                roll = math.pi/2
-                z = size0[clss_id]/2
+                z = size1[clss_id]/2
+                gripper = size0[clss_id]
             yaw = 0
 
 
 
         elif pose_id == 5:  # WEST
             angleOK = (abs(angleOK) * math.pi)/180 
-            print("ANGLEOK: ", angleOK)
             pitch = angleOK - math.pi/2
-
-            print("Pitch", pitch)
             roll = math.pi/2
-            z = size1[clss_id]/2
+            gripper = size1[clss_id]
+            z = size0[clss_id]/2
             if axis == 1:
-                angleOK = (abs(angleOK) * math.pi)/180 
-                print("ANGLEOK: ", angleOK)
-                pitch = angleOK - math.pi/2
-                print("Pitch", pitch)
-                roll = math.pi/2
-                z = size0[clss_id]/2
+                z = size1[clss_id]/2
+                gripper = size0[clss_id]
             yaw = 0
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
@@ -360,10 +349,6 @@ def camera_callback(image_color, image_depth    ):
         # print("Roll: ", roll)
         # print("\n\n\n")
 
-        if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
-            gripper = -0.16
-        else:
-            gripper = 0.17
 
         # print("Gripper: ", gripper)
         # todo rivedere rotazione

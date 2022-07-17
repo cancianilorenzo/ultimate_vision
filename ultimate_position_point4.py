@@ -333,25 +333,36 @@ def camera_callback(image_color, image_depth, model_infos):
         roll = 0
         z = coordinate[2]/2
 
-                # Calculate the object quaternion
+# Calculate the object quaternion
         if pose_id == 0:    # OK ---- UP
             yaw = yaw + (math.pi/2)
             pitch = 0
             roll = 3.14
-            z = coordinate[2]/2 
+            z = size2[clss_id]/2 
+            if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
+                gripper = -0.16
+            else:
+                gripper = 0.17
 
         elif pose_id == 1:  # DOWN
             yaw = yaw
             pitch = 0
             roll = math.pi
+            z = size2[clss_id]/2 
+            if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
+                gripper = -0.16
+            else:
+                gripper = 0.17
 
         elif pose_id == 2:  # NORTH
             angleOK = (abs(angleOK) * math.pi)/180 
             pitch = -math.pi + (angleOK)
             roll = math.pi/2
-            z = size1[clss_id]/2
+            gripper = size1[clss_id]
+            z = size0[clss_id]/2
             if axis == 1:
-                z = size0[clss_id]/2
+                z = size1[clss_id]/2
+                gripper = size0[clss_id]
             yaw = 0
 
 
@@ -359,9 +370,11 @@ def camera_callback(image_color, image_depth, model_infos):
             angleOK = (abs(angleOK) * math.pi)/180 
             pitch = (angleOK)
             roll = math.pi/2
-            z = size1[clss_id]/2
+            gripper = size1[clss_id]
+            z = size0[clss_id]/2
             if axis == 1:
-                z = size0[clss_id]/2
+                z = size1[clss_id]/2
+                gripper = size0[clss_id]
             yaw = 0
 
 
@@ -370,9 +383,11 @@ def camera_callback(image_color, image_depth, model_infos):
             angleOK = (abs(angleOK) * math.pi)/180 
             pitch = angleOK + math.pi/2
             roll = math.pi/2
-            z = size1[clss_id]/2
+            gripper = size1[clss_id]
+            z = size0[clss_id]/2
             if axis == 1:
-                z = size0[clss_id]/2
+                z = size1[clss_id]/2
+                gripper = size0[clss_id]
             yaw = 0
 
 
@@ -381,9 +396,11 @@ def camera_callback(image_color, image_depth, model_infos):
             angleOK = (abs(angleOK) * math.pi)/180 
             pitch = angleOK - math.pi/2
             roll = math.pi/2
-            z = size1[clss_id]/2
+            gripper = size1[clss_id]
+            z = size0[clss_id]/2
             if axis == 1:
-                z = size0[clss_id]/2
+                z = size1[clss_id]/2
+                gripper = size0[clss_id]
             yaw = 0
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
