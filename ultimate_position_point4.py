@@ -284,8 +284,8 @@ def camera_callback(image_color, image_depth, model_infos):
 
         # Find the x-y-z coordinates of the object
         coordinate = np.array(
-            [int(poligon[0][0] + x1),
-             int(poligon[0][1] + y1),
+            [int(rect[0][0] + x1),
+             int(rect[0][1] + y1),
              model_height,
              1],
             dtype=np.float32)
