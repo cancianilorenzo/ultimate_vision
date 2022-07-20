@@ -69,22 +69,7 @@ size2 = [0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.057000
          0.05700000375509262, 0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262]
 
 
-# lo togliamo perchè harcodiamo le dimensioni
-def get_model_size(model_name, models_path="models"):
-    model_json_path = os.path.join(models_path, model_name, "model.json")
-    # make path absolute
-    model_json_path = os.path.abspath(model_json_path)
-    model_json = json.load(open(model_json_path, "r"))
-    corners = np.array(model_json["corners"])
-
-    x = np.max(corners[:, 0]) - np.min(corners[:, 0])
-    y = np.max(corners[:, 1]) - np.min(corners[:, 1])
-    z = np.max(corners[:, 2]) - np.min(corners[:, 2])
-
-    return x, y, z
-
-
-def camera_callback(image_color, image_depth, model_infos):
+def camera_callback(image_color, image_depth):
 
     output0 = message()
     output0.type = -1
@@ -156,8 +141,6 @@ def camera_callback(image_color, image_depth, model_infos):
 
         # image_view = blurred
         # image_view = image_depth
-
-        model_info = model_infos[clss_id]
 
         depth_max = depth_crop.max()
         depth_min = depth_crop.min()
@@ -261,7 +244,6 @@ def camera_callback(image_color, image_depth, model_infos):
 
 ########################## CUSTOM CNN ###################################
 
-        model_size = model_info["size"]  # Andrà tolto perchè harcodato
 
         model_height = depth_max - depth_min
         # print("MAX: ", depth_crop_max)
@@ -284,8 +266,8 @@ def camera_callback(image_color, image_depth, model_infos):
 
         # Find the x-y-z coordinates of the object
         coordinate = np.array(
-            [int(poligon[0][0] + x1),
-             int(poligon[0][1] + y1),
+            [int(rect[0][0] + x1),
+             int(rect[0][1] + y1),
              model_height,
              1],
             dtype=np.float32)
@@ -670,20 +652,13 @@ if __name__ == "__main__":
     custom_cnn.load_state_dict(torch.load(
         f"{PKG_PATH}/orientation/last.pt", map_location=device))
 
-    model_infos = []
-    for model in MODELS:
-        model_infos.append({
-            "name": model,
-            "size": get_model_size(f"{model}", f"{PKG_PATH}/models")
-        })
-
     pub_model = rospy.Publisher('brick', message, queue_size=10000)
 
     sub_image = message_filters.Subscriber("/camera/color/image_raw", Image)
     sub_depth = message_filters.Subscriber("/camera/depth/image_raw", Image)
     ts = message_filters.TimeSynchronizer(
         [sub_image, sub_depth], 1, reset=True)  # exact sync
-    ts.registerCallback(camera_callback, model_infos)
+    ts.registerCallback(camera_callback)
 
     rate = rospy.Rate(1)
     image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)

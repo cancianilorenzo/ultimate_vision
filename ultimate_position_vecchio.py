@@ -261,8 +261,7 @@ def camera_callback(image_color, image_depth    ):
         yaw = (angle/180 * math.pi)
 
         print("POSE", pose_id)
-        print("x", coordinate[0])
-        print("y", coordinate[1])
+        # print("YAW", yaw)
 
         pitch = 0
         roll = 0
@@ -280,77 +279,64 @@ def camera_callback(image_color, image_depth    ):
                 gripper = 0.17
 
         elif pose_id == 1:  # DOWN
-            yaw = yaw + (math.pi/2)
+            yaw = yaw
             pitch = 0
             roll = math.pi
-            z = size2[clss_id]/2
-            # coordinate[0] = coordinate[0] - (size0[clss_id]/2)
-            # coordinate[1] = coordinate[1] + (size1[clss_id]/2)
+            z = size2[clss_id]/2 
             if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
                 gripper = -0.16
             else:
                 gripper = 0.17
 
         elif pose_id == 2:  # NORTH
-            # angleOK = (abs(angleOK) * math.pi)/180 
-            # pitch = -math.pi + (angleOK)
-            # roll = math.pi/2
+            angleOK = (abs(angleOK) * math.pi)/180
+            print("Angolo: ", angleOK)
+            pitch = -math.pi + (angleOK)
+            roll = math.pi/2
             gripper = size1[clss_id]
-            yaw = yaw + (math.pi)
-            pitch = 0
-            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            #yaw = 0
+            yaw = 0
 
 
         elif pose_id == 3:  # SOUTH
-            # angleOK = (abs(angleOK) * math.pi)/180 
-            # pitch = (angleOK)
-            # roll = math.pi/2
+            angleOK = (abs(angleOK) * math.pi)/180 
+            pitch = (angleOK)
+            roll = math.pi/2
             gripper = size1[clss_id]
-            yaw = yaw + (math.pi)
-            pitch = 0
-            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            #yaw = 0
+            yaw = 0
 
 
 
         elif pose_id == 4:  # EAST
-            # angleOK = (abs(angleOK) * math.pi)/180 
-            # pitch = angleOK + math.pi/2
-            # roll = math.pi/2
+            angleOK = (abs(angleOK) * math.pi)/180 
+            pitch = angleOK + math.pi/2
+            roll = math.pi/2
             gripper = size1[clss_id]
-            yaw = yaw + (math.pi)
-            pitch = 0
-            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            #yaw = 0
+            yaw = 0
 
 
 
         elif pose_id == 5:  # WEST
-            # angleOK = (abs(angleOK) * math.pi)/180 
-            # pitch = angleOK - math.pi/2
-            # roll = math.pi/2
+            angleOK = (abs(angleOK) * math.pi)/180 
+            pitch = angleOK - math.pi/2
+            roll = math.pi/2
             gripper = size1[clss_id]
-            yaw = yaw + (math.pi)
-            pitch = 0
-            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            #yaw = 0
+            yaw = 0
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
 
@@ -384,7 +370,7 @@ def camera_callback(image_color, image_depth    ):
         cv2.rectangle(image_color, (x1, y1), (x2, y2), (255, 255, 255), 1)
 
         # # visualize silhouette
-        box = np.int0(cv2.boxPoints(poligon) + (x1, y1))
+        box = np.int0(cv2.boxPoints(rect) + (x1, y1))
         cv2.drawContours(image_color, [box], 0, (255, 255, 255), 2)
 
         # visualize the pose

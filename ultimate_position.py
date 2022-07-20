@@ -33,8 +33,6 @@ from gazebo_msgs.srv import GetModelState
 
 
 PKG_PATH = os.path.dirname(os.path.abspath(__file__))
-MODELS_PATH = os.path.join(os.path.dirname(os.path.abspath(
-    __file__)), "..", "models")  # lo togliamo perchè harcodiamo le dimensioni
 
 global camera_matrix
 global dist_coeffs
@@ -218,8 +216,8 @@ def camera_callback(image_color, image_depth    ):
                 # print("Asse 1\n")
 
         coordinate = np.array(
-            [int(poligon[0][0] + x1),
-             int(poligon[0][1] + y1),
+            [int(rect[0][0] + x1),
+             int(rect[0][1] + y1),
              model_height,
              1],
             dtype=np.float32)
@@ -230,8 +228,8 @@ def camera_callback(image_color, image_depth    ):
         coordinate = np.dot(camera_frame, coordinate)
         coordinate[2] = model_height
         # print("Capezzolo --> ", pose_id)
-        # print("Sbagliata X --> ", coordinate[0])
-        # print("Sbagliata Y --> ", coordinate[1])
+        print("Sbagliata X --> ", coordinate[0])
+        print("Sbagliata Y --> ", coordinate[1])
 
         if (coordinate[0] > 0):
             x = coordinate[0] - (coordinate[0]*0.06896)
@@ -250,8 +248,8 @@ def camera_callback(image_color, image_depth    ):
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])
 
-        # print("Corretta X --> ", coordinate[0])
-        # print("Corretta Y --> ", coordinate[1])
+        print("Corretta X --> ", coordinate[0])
+        print("Corretta Y --> ", coordinate[1])
         # print("Model Z --> ", coordinate[2])
         # yaw = angle/90*(np.pi/2)
         # yaw += math.pi
@@ -261,7 +259,8 @@ def camera_callback(image_color, image_depth    ):
         yaw = (angle/180 * math.pi)
 
         print("POSE", pose_id)
-        # print("YAW", yaw)
+        # print("x", coordinate[0])
+        # print("y", coordinate[1])
 
         pitch = 0
         roll = 0
@@ -279,10 +278,12 @@ def camera_callback(image_color, image_depth    ):
                 gripper = 0.17
 
         elif pose_id == 1:  # DOWN
-            yaw = yaw
+            yaw = yaw + (math.pi/2)
             pitch = 0
             roll = math.pi
-            z = size2[clss_id]/2 
+            z = size2[clss_id]/2
+            # coordinate[0] = coordinate[0] - (size0[clss_id]/2)
+            # coordinate[1] = coordinate[1] + (size1[clss_id]/2)
             if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
                 gripper = -0.16
             else:
@@ -290,52 +291,64 @@ def camera_callback(image_color, image_depth    ):
 
         elif pose_id == 2:  # NORTH
             angleOK = (abs(angleOK) * math.pi)/180 
-            pitch = -math.pi + (angleOK)
-            roll = math.pi/2
+            yaw = angleOK
             gripper = size1[clss_id]
+            pitch = 0
+            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            yaw = 0
+            #yaw = 0
 
 
         elif pose_id == 3:  # SOUTH
             angleOK = (abs(angleOK) * math.pi)/180 
-            pitch = (angleOK)
-            roll = math.pi/2
+            # pitch = (angleOK)
+            # roll = math.pi/2
             gripper = size1[clss_id]
+            # yaw = yaw + (math.pi)
+            yaw = angleOK - (math.pi)
+            pitch = 0
+            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            yaw = 0
+            #yaw = 0
 
 
 
         elif pose_id == 4:  # EAST
             angleOK = (abs(angleOK) * math.pi)/180 
-            pitch = angleOK + math.pi/2
-            roll = math.pi/2
+            # pitch = angleOK + math.pi/2
+            # roll = math.pi/2
             gripper = size1[clss_id]
+            #yaw = yaw + (math.pi)
+            yaw = angleOK - (math.pi/2)
+            pitch = 0
+            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            yaw = 0
+            #yaw = 0
 
 
 
         elif pose_id == 5:  # WEST
             angleOK = (abs(angleOK) * math.pi)/180 
-            pitch = angleOK - math.pi/2
-            roll = math.pi/2
+            # pitch = angleOK - math.pi/2
+            # roll = math.pi/2
             gripper = size1[clss_id]
+            yaw = angleOK + (math.pi/2)
+            pitch = 0
+            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            yaw = 0
+            #yaw = 0
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
 
@@ -369,7 +382,7 @@ def camera_callback(image_color, image_depth    ):
         cv2.rectangle(image_color, (x1, y1), (x2, y2), (255, 255, 255), 1)
 
         # # visualize silhouette
-        box = np.int0(cv2.boxPoints(rect) + (x1, y1))
+        box = np.int0(cv2.boxPoints(poligon) + (x1, y1))
         cv2.drawContours(image_color, [box], 0, (255, 255, 255), 2)
 
         # visualize the pose
