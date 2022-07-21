@@ -157,11 +157,6 @@ def camera_callback(image_color, image_depth):
         # image_view = blurred
         # image_view = image_depth
 
-<<<<<<< Updated upstream
-=======
-        # model_info = model_infos[clss_id]
-
->>>>>>> Stashed changes
         depth_max = depth_crop.max()
         depth_min = depth_crop.min()
 
@@ -324,20 +319,25 @@ def camera_callback(image_color, image_depth):
         # yaw = angle/90*(np.pi/2)
         # yaw += math.pi
         angle = rect[2] + 90 if rect[1][0] < rect[1][1] else rect[2]
+        # print("YAW0: ", angle)
         angle %= 180
-        angle = 180 - angle
+        # print("YAW1: ", angle)
+        angle = 180 - angle - 90
+        # print("YAW2: ", angle) 
         yaw = (angle/180 * math.pi)
+        # print("YAW3: ", yaw)
 
-        print("POSE", pose_id)
-        print("YAW", yaw)
+        # print("POSE", pose_id)
+        # print("x", coordinate[0])
+        # print("y", coordinate[1])
 
         pitch = 0
         roll = 0
         z = coordinate[2]/2
 
-# Calculate the object quaternion
+        # Calculate the object quaternion
         if pose_id == 0:    # OK ---- UP
-            yaw = yaw + (math.pi/2)
+            yaw = yaw #+ (math.pi/2)
             pitch = 0
             roll = 3.14
             z = size2[clss_id]/2 
@@ -347,10 +347,12 @@ def camera_callback(image_color, image_depth):
                 gripper = 0.17
 
         elif pose_id == 1:  # DOWN
-            yaw = yaw
+            yaw = yaw # + (math.pi/2)
             pitch = 0
             roll = math.pi
-            z = size2[clss_id]/2 
+            z = size2[clss_id]/2
+            # coordinate[0] = coordinate[0] - (size0[clss_id]/2)
+            # coordinate[1] = coordinate[1] + (size1[clss_id]/2)
             if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
                 gripper = -0.16
             else:
@@ -358,55 +360,66 @@ def camera_callback(image_color, image_depth):
 
         elif pose_id == 2:  # NORTH
             angleOK = (abs(angleOK) * math.pi)/180 
-            pitch = -math.pi + (angleOK)
-            roll = math.pi/2
+            yaw = angleOK
             gripper = size1[clss_id]
+            pitch = 0
+            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            yaw = 0
+            #yaw = 0
 
 
         elif pose_id == 3:  # SOUTH
             angleOK = (abs(angleOK) * math.pi)/180 
-            pitch = (angleOK)
-            roll = math.pi/2
+            # pitch = (angleOK)
+            # roll = math.pi/2
             gripper = size1[clss_id]
+            # yaw = yaw + (math.pi)
+            yaw = angleOK - (math.pi)
+            pitch = 0
+            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            yaw = 0
+            #yaw = 0
 
 
 
         elif pose_id == 4:  # EAST
             angleOK = (abs(angleOK) * math.pi)/180 
-            pitch = angleOK + math.pi/2
-            roll = math.pi/2
+            # pitch = angleOK + math.pi/2
+            # roll = math.pi/2
             gripper = size1[clss_id]
+            #yaw = yaw + (math.pi)
+            yaw = angleOK - (math.pi/2)
+            pitch = 0
+            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            yaw = 0
+            #yaw = 0
 
 
 
         elif pose_id == 5:  # WEST
             angleOK = (abs(angleOK) * math.pi)/180 
-            pitch = angleOK - math.pi/2
-            roll = math.pi/2
+            # pitch = angleOK - math.pi/2
+            # roll = math.pi/2
             gripper = size1[clss_id]
+            yaw = angleOK + (math.pi/2)
+            pitch = 0
+            roll = 3.14
             z = size0[clss_id]/2
             if axis == 1:
                 z = size1[clss_id]/2
                 gripper = size0[clss_id]
-            yaw = 0
+            #yaw = 0
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
-
         # print("Angoli: ")
         # print("Yaw: ", yaw)
         # print("Pitch: ", pitch)
