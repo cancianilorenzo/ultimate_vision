@@ -69,6 +69,21 @@ size2 = [0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.057000
          0.05700000375509262, 0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262]
 
 
+# lo togliamo perchè harcodiamo le dimensioni
+def get_model_size(model_name, models_path="models"):
+    model_json_path = os.path.join(models_path, model_name, "model.json")
+    # make path absolute
+    model_json_path = os.path.abspath(model_json_path)
+    model_json = json.load(open(model_json_path, "r"))
+    corners = np.array(model_json["corners"])
+
+    x = np.max(corners[:, 0]) - np.min(corners[:, 0])
+    y = np.max(corners[:, 1]) - np.min(corners[:, 1])
+    z = np.max(corners[:, 2]) - np.min(corners[:, 2])
+
+    return x, y, z
+
+
 def camera_callback(image_color, image_depth):
 
     output0 = message()
@@ -142,6 +157,11 @@ def camera_callback(image_color, image_depth):
         # image_view = blurred
         # image_view = image_depth
 
+<<<<<<< Updated upstream
+=======
+        # model_info = model_infos[clss_id]
+
+>>>>>>> Stashed changes
         depth_max = depth_crop.max()
         depth_min = depth_crop.min()
 
@@ -471,9 +491,9 @@ def camera_callback(image_color, image_depth):
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
 
         # visualize the class
-        text = f"{model_info['name']} {clss_conf:.2f}"
-        cv2.putText(image_color, text, (x1, y2+10),
-                    cv2.FONT_HERSHEY_PLAIN, 1, (0, 0, 0), 1)
+        # text = f"{model_info['name']} {clss_conf:.2f}"
+        # cv2.putText(image_color, text, (x1, y2+10),
+        #             cv2.FONT_HERSHEY_PLAIN, 1, (0, 0, 0), 1)
 
     # Send the estimated model poses
     # pub_model_states.publish(estimated_model_states)
