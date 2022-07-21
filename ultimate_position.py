@@ -254,9 +254,13 @@ def camera_callback(image_color, image_depth    ):
         # yaw = angle/90*(np.pi/2)
         # yaw += math.pi
         angle = rect[2] + 90 if rect[1][0] < rect[1][1] else rect[2]
+        print("YAW0: ", angle)
         angle %= 180
-        angle = 180 - angle
+        print("YAW1: ", angle)
+        angle = 180 - angle - 90
+        print("YAW2: ", angle) 
         yaw = (angle/180 * math.pi)
+        print("YAW3: ", yaw)
 
         print("POSE", pose_id)
         # print("x", coordinate[0])
@@ -268,7 +272,7 @@ def camera_callback(image_color, image_depth    ):
 
         # Calculate the object quaternion
         if pose_id == 0:    # OK ---- UP
-            yaw = yaw + (math.pi/2)
+            yaw = yaw #+ (math.pi/2)
             pitch = 0
             roll = 3.14
             z = size2[clss_id]/2 
@@ -278,7 +282,7 @@ def camera_callback(image_color, image_depth    ):
                 gripper = 0.17
 
         elif pose_id == 1:  # DOWN
-            yaw = yaw + (math.pi/2)
+            yaw = yaw # + (math.pi/2)
             pitch = 0
             roll = math.pi
             z = size2[clss_id]/2
