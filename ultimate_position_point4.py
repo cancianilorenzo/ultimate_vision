@@ -441,6 +441,7 @@ def camera_callback(image_color, image_depth):
         output.y_1 = yaw
         output.type = clss_id
         output.gWidth = gripper
+        output.rotType = 0
 
         if (clss_id == 9 and output0.type == -1):
             output0 = copy.deepcopy(output)
@@ -697,6 +698,6 @@ if __name__ == "__main__":
     image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
     # Visualize results from camera_callback
     while not rospy.is_shutdown():
-        cv2.imshow("Predictions", image_view)
+        cv2.imshow("Visual", image_view)
         cv2.waitKey(1)
         rate.sleep()

@@ -373,6 +373,7 @@ def camera_callback(image_color, image_depth    ):
         output.y_1 = yaw
         output.type = clss_id
         output.gWidth = gripper
+        output.rotType = 0
 
         time.sleep(1)
         print(output)
@@ -386,8 +387,8 @@ def camera_callback(image_color, image_depth    ):
         cv2.rectangle(image_color, (x1, y1), (x2, y2), (255, 255, 255), 1)
 
         # # visualize silhouette
-        box = np.int0(cv2.boxPoints(poligon) + (x1, y1))
-        cv2.drawContours(image_color, [box], 0, (255, 255, 255), 2)
+        box = np.int0(cv2.boxPoints(rect) + (x1, y1))
+        cv2.drawContours(image_color, [box], 0, (255, 0, 0), 2)
 
         # visualize the pose
         text = f"{pose_id}"
@@ -489,6 +490,6 @@ if __name__ == "__main__":
     image_view = np.zeros((camera_view[1], camera_view[0], 3), dtype=np.uint8)
     # Visualize results from camera_callback
     while not rospy.is_shutdown():
-        cv2.imshow("Predictions", image_view)
+        cv2.imshow("Visual", image_view)
         cv2.waitKey(1)
         rate.sleep()
