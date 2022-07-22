@@ -296,6 +296,7 @@ def camera_callback(image_color, image_depth    ):
         elif pose_id == 2:  # NORTH
             angleOK = (abs(angleOK) * math.pi)/180 
             yaw = angleOK
+            print("YAWINT: ",yaw)
             gripper = size1[clss_id]
             pitch = 0
             roll = 3.14
@@ -313,6 +314,7 @@ def camera_callback(image_color, image_depth    ):
             gripper = size1[clss_id]
             # yaw = yaw + (math.pi)
             yaw = angleOK - (math.pi)
+            print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
             z = size0[clss_id]/2
@@ -330,6 +332,7 @@ def camera_callback(image_color, image_depth    ):
             gripper = size1[clss_id]
             #yaw = yaw + (math.pi)
             yaw = angleOK - (math.pi/2)
+            print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
             z = size0[clss_id]/2
@@ -346,6 +349,7 @@ def camera_callback(image_color, image_depth    ):
             # roll = math.pi/2
             gripper = size1[clss_id]
             yaw = angleOK + (math.pi/2)
+            print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
             z = size0[clss_id]/2
