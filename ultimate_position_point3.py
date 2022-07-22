@@ -256,25 +256,25 @@ def camera_callback(image_color, image_depth):
         # print("Sbagliata X --> ", coordinate[0])
         # print("Sbagliata Y --> ", coordinate[1])
 
-        if (coordinate[0] > 0):
-            x = coordinate[0] - (coordinate[0]*0.06896)
-        else:
-            x = coordinate[0] - (coordinate[0]*0.05872)
+        # if (coordinate[0] > 0):
+        #     x = coordinate[0] - (coordinate[0]*0.06896)
+        # else:
+        #     x = coordinate[0] - (coordinate[0]*0.05872)
 
-        if (coordinate[1] > -0.558000):
-            y = coordinate[1] + ((-0.5580 - coordinate[1])*0.06)
-        else:
-            y = coordinate[1] + ((-0.5580 - coordinate[1])*0.06)
+        # if (coordinate[1] > -0.558000):
+        #     y = coordinate[1] + ((-0.5580 - coordinate[1])*0.06)
+        # else:
+        #     y = coordinate[1] + ((-0.5580 - coordinate[1])*0.06)
 
-        coordinate[0] = x
-        coordinate[1] = y
+        # coordinate[0] = x
+        # coordinate[1] = y
 
         # print("Size0 ", model_size[0])
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])
 
-        # print("Corretta X --> ", coordinate[0])
-        # print("Corretta Y --> ", coordinate[1])
+        print("Corretta X --> ", coordinate[0])
+        print("Corretta Y --> ", coordinate[1])
         # print("Model Z --> ", coordinate[2])
         # yaw = angle/90*(np.pi/2)
         # yaw += math.pi
