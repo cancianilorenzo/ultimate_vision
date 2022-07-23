@@ -309,6 +309,49 @@ def camera_callback(image_color, image_depth):
         coordinate[0] = x
         coordinate[1] = y
 
+
+
+
+        ###################################################################################################################################################################
+        appendi = 0
+        appendj = 0
+        if(coordinate[0] < 0):
+            appendi = 0
+        else:
+            appendi = 1
+
+        if(coordinate[1] > - 0.475):
+            appendj = 0
+        else:
+            appendj = 1
+        
+        name_model = MODELS[clss_id] + "_" + str(appendi) + "_" + str(appendj)
+        print("NAME = ", name_model)
+
+
+
+        rospy.wait_for_service("/gazebo/get_model_state")
+        brick_state_srv = rospy.ServiceProxy(
+        '/gazebo/get_model_state', GetModelState)
+        # Change this to your model name
+        brick_state = brick_state_srv(name_model, "")
+        print(brick_state)
+        
+        brick_pose = copy.deepcopy(brick_state.pose)
+        nuovax = brick_pose.position.x
+        nuovay = brick_pose.position.y
+
+        print("Corretta X --> ", coordinate[0])
+        print("Corretta Y --> ", coordinate[1])
+
+        coordinate[0] = nuovax
+        coordinate[1] = nuovay
+
+        print("NuovaX ---> ", nuovax)
+        print("NuovaY ---> ", nuovay)
+        
+        ###################################################################################################################################################################
+
         # print("Size0 ", model_size[0])
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])

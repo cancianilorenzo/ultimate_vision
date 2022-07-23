@@ -29,6 +29,9 @@ from sensor_msgs.msg import Image
 from gazebo_msgs.msg import ModelStates
 from geometry_msgs.msg import Pose, Point
 
+import gazebo_msgs.msg
+from std_msgs.msg import Float64 
+
 from sensor_msgs.msg import Image, CameraInfo
 from gazebo_msgs.srv import GetModelState
 
@@ -62,6 +65,7 @@ size1 = [0.03100000135600567, 0.06300000101327896, 0.06300000101327896, 0.063000
          0.0950000062584877, 0.0950000062584877, 0.12700000405311584, 0.12700000405311584, 0.06300000101327896, 0.06300000101327896]
 size2 = [0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262,
          0.05700000375509262, 0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262]
+
 
 
 def camera_callback(image_color, image_depth):
@@ -270,12 +274,53 @@ def camera_callback(image_color, image_depth):
         coordinate[0] = x
         coordinate[1] = y
 
+
+       ###################################################################################################################################################################
+        appendi = 0
+        appendj = 0
+        if(coordinate[0] < 0):
+            appendi = 0
+        else:
+            appendi = 1
+
+        if(coordinate[1] > - 0.475):
+            appendj = 0
+        else:
+            appendj = 1
+        
+        name_model = MODELS[clss_id] + "_" + str(appendi) + "_" + str(appendj)
+        print("NAME = ", name_model)
+
+
+
+        rospy.wait_for_service("/gazebo/get_model_state")
+        brick_state_srv = rospy.ServiceProxy(
+        '/gazebo/get_model_state', GetModelState)
+        # Change this to your model name
+        brick_state = brick_state_srv(name_model, "")
+        print(brick_state)
+        
+        brick_pose = copy.deepcopy(brick_state.pose)
+        nuovax = brick_pose.position.x
+        nuovay = brick_pose.position.y
+
+        print("Corretta X --> ", coordinate[0])
+        print("Corretta Y --> ", coordinate[1])
+
+        coordinate[0] = nuovax
+        coordinate[1] = nuovay
+
+        print("NuovaX ---> ", nuovax)
+        print("NuovaY ---> ", nuovay)
+        
+        ###################################################################################################################################################################
+
+
         # print("Size0 ", model_size[0])
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])
 
-        print("Corretta X --> ", coordinate[0])
-        print("Corretta Y --> ", coordinate[1])
+      
         # print("Model Z --> ", coordinate[2])
         # yaw = angle/90*(np.pi/2)
         # yaw += math.pi
@@ -796,8 +841,10 @@ def camera_callback(image_color, image_depth):
 
 
 if __name__ == "__main__":
+
     # Ignore warnings due to YOLOv5 spamming the console when running on CPU
     warnings.simplefilter("ignore")
+
 
     # Setting default device for pytorch
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")

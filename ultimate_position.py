@@ -229,7 +229,12 @@ def camera_callback(image_color, image_depth    ):
         coordinate[2] = model_height
         # print("Capezzolo --> ", pose_id)
         # print("Sbagliata X --> ", coordinate[0])
-        # print("Sbagliata Y --> ", coordinate[1])
+        # # print("Sbagliata Y --> ", coordinate[1])
+
+
+
+
+
 
         if (coordinate[0] > 0):
             x = coordinate[0] - (coordinate[0]*0.06896)
@@ -244,6 +249,36 @@ def camera_callback(image_color, image_depth    ):
         coordinate[0] = x
         coordinate[1] = y
 
+        ###################################################################################################################################################################
+        appendi = 0
+        appendj = 0
+        if(coordinate[0] < 0):
+            appendi = 0
+        else:
+            appendi = 1
+
+        if(coordinate[1] > - 0.475):
+            appendj = 0
+        else:
+            appendj = 1
+        
+        rospy.wait_for_service("/gazebo/get_model_state")
+        brick_state_srv = rospy.ServiceProxy(
+        '/gazebo/get_model_state', GetModelState)
+        # Change this to your model name
+        
+        brick_state = brick_state_srv(MODELS[clss_id], "")
+        print(brick_state)
+        
+        brick_pose = copy.deepcopy(brick_state.pose)
+        nuovax = brick_pose.position.x
+        nuovay = brick_pose.position.y
+
+        print("NuovaX", nuovax)
+        print("NuovaY", nuovay)
+        
+        ###################################################################################################################################################################
+
         # print("Size0 ", model_size[0])
         # print("Size1 ", model_size[1])
         # print("Size2 ", model_size[2])
@@ -254,18 +289,18 @@ def camera_callback(image_color, image_depth    ):
         # yaw = angle/90*(np.pi/2)
         # yaw += math.pi
         angle = rect[2] + 90 if rect[1][0] < rect[1][1] else rect[2]
-        print("YAW0: ", angle)
+        # print("YAW0: ", angle)
         angle %= 180
-        print("YAW1: ", angle)
+        # print("YAW1: ", angle)
         angle = 180 - angle - 90
-        print("YAW2: ", angle) 
+        # print("YAW2: ", angle) 
         yaw = (angle/180 * math.pi)
-        print("YAW3: ", yaw)
+        # print("YAW3: ", yaw)
 
-        print("POSE", pose_id)
+        # print("POSE", pose_id)
         # print("x", coordinate[0])
         # print("y", coordinate[1])
-        print("HIGH:", model_height)
+        # print("HIGH:", model_height)
 
         pitch = 0
         roll = 0
@@ -333,7 +368,7 @@ def camera_callback(image_color, image_depth    ):
         elif pose_id == 2:  # NORTH
             angleOK = (abs(angleOK) * math.pi)/180 
             yaw = angleOK
-            print("YAWINT: ",yaw)
+            # print("YAWINT: ",yaw)
             gripper = size1[clss_id]
             pitch = 0
             roll = 3.14
@@ -395,7 +430,7 @@ def camera_callback(image_color, image_depth    ):
             gripper = size1[clss_id]
             # yaw = yaw + (math.pi)
             yaw = angleOK - (math.pi)
-            print("YAWINT: ",yaw)
+            # print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
             if(clss_id == 0 or clss_id == 2):
@@ -446,7 +481,7 @@ def camera_callback(image_color, image_depth    ):
             gripper = size1[clss_id]
             #yaw = yaw + (math.pi)
             yaw = angleOK - (math.pi/2)
-            print("YAWINT: ",yaw)
+            # print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
             if(clss_id == 0 or clss_id == 2):
@@ -497,7 +532,7 @@ def camera_callback(image_color, image_depth    ):
             # roll = math.pi/2
             gripper = size1[clss_id]
             yaw = angleOK + (math.pi/2)
-            print("YAWINT: ",yaw)
+            # print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
             if(clss_id == 0 or clss_id == 2):
@@ -562,7 +597,7 @@ def camera_callback(image_color, image_depth    ):
         output.rotType = 0
 
         time.sleep(1)
-        print(output)
+        # print(output)
         pub_model.publish(output)
         time.sleep(0.5)
         """
