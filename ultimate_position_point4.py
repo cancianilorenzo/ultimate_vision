@@ -330,7 +330,7 @@ def camera_callback(image_color, image_depth):
         # print("POSE", pose_id)
         # print("x", coordinate[0])
         # print("y", coordinate[1])
-
+        rotType = 2
         pitch = 0
         roll = 0
         g = size0[0]/2
@@ -342,6 +342,7 @@ def camera_callback(image_color, image_depth):
 
         # Calculate the object quaternion
         if pose_id == 0:    # OK ---- UP
+            rotType = 0
             yaw = yaw #+ (math.pi/2)
             pitch = 0
             roll = 3.14
@@ -352,6 +353,7 @@ def camera_callback(image_color, image_depth):
             #     gripper = 0.17
 
         elif pose_id == 1:  # DOWN
+            rotType = 1
             angleOK = (abs(angleOK) * math.pi)/180 
             # yaw = angleOK
             roll = math.pi/2
@@ -626,13 +628,13 @@ def camera_callback(image_color, image_depth):
         output.y_1 = yaw
         output.type = clss_id
         output.gWidth = gripper
-        output.rotType = 0
+        output.rotType = rotType
 
-        if (clss_id == 9 and output0.type == -1):
+        if (clss_id == 9 and output0.type == -1 and rotType != 1):
             output0 = copy.deepcopy(output)
         elif (clss_id == 9 and output1.type == -1):
             output1 = copy.deepcopy(output)
-        elif (clss_id == 5 and output2.type == -1):
+        elif (clss_id == 5 and output2.type == -1 and rotType != 1):
             output2 = copy.deepcopy(output)
         elif (clss_id == 5 and output3.type == -1):
             output3 = copy.deepcopy(output)
@@ -640,7 +642,7 @@ def camera_callback(image_color, image_depth):
             output4 = copy.deepcopy(output)
         elif (clss_id == 5 and output5.type == -1):
             output5 = copy.deepcopy(output)
-        elif (clss_id == 7 and output6.type == -1):
+        elif (clss_id == 7 and output6.type == -1 and rotType != 1):
             output6 = copy.deepcopy(output)
         elif (clss_id == 7 and output7.type == -1):
             output7 = copy.deepcopy(output)
@@ -648,17 +650,17 @@ def camera_callback(image_color, image_depth):
             output8 = copy.deepcopy(output)
         elif (clss_id == 7 and output9.type == -1):
             output9 = copy.deepcopy(output)
-        elif (clss_id == 9 and output10.type == -1):
+        elif (clss_id == 9 and output10.type == -1 and rotType != 1):
             output10 = copy.deepcopy(output)
         elif (clss_id == 9 and output11.type == -1):
             output11 = copy.deepcopy(output)
-        elif (clss_id == 4 and output12.type == -1):
+        elif (clss_id == 4 and output12.type == -1 and rotType != 1):
             output12 = copy.deepcopy(output)
         elif (clss_id == 4 and output13.type == -1):
             output13 = copy.deepcopy(output)
         elif (clss_id == 4 and output14.type == -1):
             output14 = copy.deepcopy(output)
-        elif (clss_id == 3 and output14.type == -1):
+        elif (clss_id == 3 and output15.type == -1 and rotType != 1):
             output15 = copy.deepcopy(output)
         else:
             print("Errore!! Blocchi errati per il castello!")
@@ -677,22 +679,22 @@ def camera_callback(image_color, image_depth):
             VISUALIZATION
         """
 
-        # visualize the yolo bounding box
+                # visualize the yolo bounding box
         cv2.rectangle(image_color, (x1, y1), (x2, y2), (255, 255, 255), 1)
 
         # # visualize silhouette
-        # box = np.int0(cv2.boxPoints(poligon) + (x1, y1))
-        # cv2.drawContours(image_color, [box], 0, (255, 255, 255), 2)
+        box = np.int0(cv2.boxPoints(rect) + (x1, y1))
+        cv2.drawContours(image_color, [box], 0, (255, 0, 0), 2)
 
-        # visualize the pose
-        text = f"{pose_id}"
-        cv2.putText(image_color, text, (x1+10, y1-5),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
+        # # visualize the pose
+        # text = f"{pose_id}"
+        # cv2.putText(image_color, text, (x1+10, y1-5),
+        #             cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
 
         # visualize the class
-        text = f"{clss_id}"
+        text = f"{MODELS[clss_id]} POSE{pose_id}"
         cv2.putText(image_color, text, (x1, y2+10),
-                    cv2.FONT_HERSHEY_PLAIN, 1, (0, 0, 0), 1)
+                    cv2.FONT_HERSHEY_PLAIN, 1, (255, 255, 255), 1)
 
     # Send the estimated model poses
     # pub_model_states.publish(estimated_model_states)
@@ -775,22 +777,22 @@ def camera_callback(image_color, image_depth):
     #     print(blocchi_castello[index].type)
     #     time.sleep(0.5)
    
-    print(output0)
-    print(output1)
-    print(output2)
-    print(output3)
-    print(output4)
-    print(output5)
-    print(output6)
-    print(output7)
-    print(output8)
-    print(output9)
-    print(output10)
-    print(output11)
-    print(output12)
-    print(output13)
-    print(output14)
-    print(output15)
+    print(output0.type)
+    print(output1.type)
+    print(output2.type)
+    print(output3.type)
+    print(output4.type)
+    print(output5.type)
+    print(output6.type)
+    print(output7.type)
+    print(output8.type)
+    print(output9.type)
+    print(output10.type)
+    print(output11.type)
+    print(output12.type)
+    print(output13.type)
+    print(output14.type)
+    print(output15.type)
     sys.exit("Ended")
 
 

@@ -576,15 +576,15 @@ def camera_callback(image_color, image_depth    ):
         box = np.int0(cv2.boxPoints(rect) + (x1, y1))
         cv2.drawContours(image_color, [box], 0, (255, 0, 0), 2)
 
-        # visualize the pose
-        text = f"{pose_id}"
-        cv2.putText(image_color, text, (x1+10, y1-5),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
+        # # visualize the pose
+        # text = f"{pose_id}"
+        # cv2.putText(image_color, text, (x1+10, y1-5),
+        #             cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
 
         # visualize the class
-        text = f"{MODELS[clss_id]} {clss_conf:.2f}"
+        text = f"{MODELS[clss_id]} POSE{pose_id}"
         cv2.putText(image_color, text, (x1, y2+10),
-                    cv2.FONT_HERSHEY_PLAIN, 1, (0, 0, 0), 1)
+                    cv2.FONT_HERSHEY_PLAIN, 1, (255, 255, 255), 1)
 
     image_view = image_color
     sys.exit("Ended")

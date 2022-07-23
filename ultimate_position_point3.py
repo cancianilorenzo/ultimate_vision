@@ -69,6 +69,7 @@ def camera_callback(image_color, image_depth):
     global attuale
 
     previsioni_classi = ['0','0','0','0','0','0','0','0','0','0','0','0']
+    previsioni_orientamento = ['0','0','0','0','0','0','0','0','0','0','0','0']
     output0 = message()
     output0.type = -1
     output1 = message()
@@ -291,9 +292,11 @@ def camera_callback(image_color, image_depth):
         # print("x", coordinate[0])
         # print("y", coordinate[1])
 
+        rotType = 2
         pitch = 0
         roll = 0
         g = size0[0]/2
+        z = 0
 
         if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
             gripper = -0.16
@@ -302,6 +305,7 @@ def camera_callback(image_color, image_depth):
 
         # Calculate the object quaternion
         if pose_id == 0:    # OK ---- UP
+            rotType = 0
             yaw = yaw #+ (math.pi/2)
             pitch = 0
             roll = 3.14
@@ -312,6 +316,7 @@ def camera_callback(image_color, image_depth):
             #     gripper = 0.17
 
         elif pose_id == 1:  # DOWN
+            rotType = 1
             angleOK = (abs(angleOK) * math.pi)/180 
             # yaw = angleOK
             roll = math.pi/2
@@ -584,7 +589,7 @@ def camera_callback(image_color, image_depth):
         output.y_1 = yaw
         output.type = clss_id
         output.gWidth = gripper
-        output.rotType = 0
+        output.rotType = rotType
 
         previsioni_classi[attuale] = clss_id
         if (attuale == 0):
@@ -631,30 +636,35 @@ def camera_callback(image_color, image_depth):
 
         # # visualize silhouette
         box = np.int0(cv2.boxPoints(rect) + (x1, y1))
-        cv2.drawContours(image_color, [box], 0, (255, 255, 255), 2)
+        cv2.drawContours(image_color, [box], 0, (255, 0, 0), 2)
 
-        # visualize the pose
-        text = f"{pose_id}"
-        cv2.putText(image_color, text, (x1+10, y1-5),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
+        # # visualize the pose
+        # text = f"{pose_id}"
+        # cv2.putText(image_color, text, (x1+10, y1-5),
+        #             cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
 
         # visualize the class
-        text = f"{MODELS[clss_id]} {clss_conf:.2f}"
+        text = f"{MODELS[clss_id]} POSE{pose_id}"
         cv2.putText(image_color, text, (x1, y2+10),
-                    cv2.FONT_HERSHEY_PLAIN, 1, (0, 0, 0), 1)
+                    cv2.FONT_HERSHEY_PLAIN, 1, (255, 255, 255), 1)
 
     image_view = image_color
 
 
+    ordinati_orientamento = ['0','0','0','0','0','0','0','0','0','0','0','0']
+    corrente = 0
 
+    for x in range (12):
+        if(previsioni_orientamento[x] != 1):
+            ordinati_orientamento[corrente] = x
+            corrente = corrente + 1
+            print(corrente)
 
-
-
-
-
-
-
-
+    for x in range (12):
+        if(previsioni_orientamento[x] == 1):
+            ordinati_orientamento[corrente] = x
+            corrente = corrente + 1
+            print(corrente)
 
 
 
