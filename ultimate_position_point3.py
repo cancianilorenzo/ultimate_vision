@@ -73,6 +73,7 @@ def camera_callback(image_color, image_depth):
 
     previsioni_classi = ['0','0','0','0','0','0','0','0','0','0','0','0']
     previsioni_orientamento = ['0','0','0','0','0','0','0','0','0','0','0','0']
+    riordinati = ['0','0','0','0','0','0','0','0','0','0','0','0']
     output0 = message()
     output0.type = -1
     output1 = message()
@@ -413,9 +414,9 @@ def camera_callback(image_color, image_depth):
             gripper = size1[clss_id]
             pitch = 0
             roll = 3.14
-            if(clss_id == 0 or clss_id == 2):
+            if(clss_id == 0 or clss_id == 2 or clss_id == 4):
                 # z = size0[clss_id] - g
-                if(clss_id == 2):
+                if(clss_id == 2 or clss_id == 4):
                     gripper = 0.17
                 z = model_height - g
             if(clss_id == 9):
@@ -484,9 +485,9 @@ def camera_callback(image_color, image_depth):
             print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
-            if(clss_id == 0 or clss_id == 2):
+            if(clss_id == 0 or clss_id == 2 or clss_id == 4):
                 # z = size0[clss_id] - g
-                if(clss_id == 2):
+                if(clss_id == 2 or clss_id == 4):
                     gripper = 0.17
                 z = model_height - g
             if(clss_id == 9):
@@ -545,9 +546,9 @@ def camera_callback(image_color, image_depth):
             print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
-            if(clss_id == 0 or clss_id == 2):
+            if(clss_id == 0 or clss_id == 2 or clss_id == 4):
                 # z = size0[clss_id] - g
-                if(clss_id == 2):
+                if(clss_id == 2 or clss_id == 4):
                     gripper = 0.17
                 z = model_height - g
             if(clss_id == 9):
@@ -606,11 +607,11 @@ def camera_callback(image_color, image_depth):
             print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
-            if(clss_id == 0 or clss_id == 2):
-                    # z = size0[clss_id] - g
-                    if(clss_id == 2):
-                        gripper = 0.17
-                    z = model_height - g
+            if(clss_id == 0 or clss_id == 2 or clss_id == 4):
+                # z = size0[clss_id] - g
+                if(clss_id == 2 or clss_id == 4):
+                    gripper = 0.17
+                z = model_height - g
             if(clss_id == 9):
                     # z = size1[clss_id] - g
                     z = model_height - g
@@ -686,36 +687,9 @@ def camera_callback(image_color, image_depth):
 
         previsioni_classi[attuale] = clss_id
 
-        if (attuale == 0):
-            output0 = copy.deepcopy(output)
-        elif (attuale == 1):
-            output1 = copy.deepcopy(output)
-        elif (attuale == 2):
-            output2 = copy.deepcopy(output)
-        elif (attuale == 3):
-            output3 = copy.deepcopy(output)
-        elif (attuale == 4):
-            output4 = copy.deepcopy(output)
-        elif (attuale == 5):
-            output5 = copy.deepcopy(output)
-        elif (attuale == 6):
-            output6 = copy.deepcopy(output)
-        elif (attuale == 7):
-            output7 = copy.deepcopy(output)
-        elif (attuale == 8):
-            output8 = copy.deepcopy(output)
-        elif (attuale == 9):
-            output9 = copy.deepcopy(output)
-        elif (attuale == 10):
-            output10 = copy.deepcopy(output)
-        elif (attuale == 11):
-            output11 = copy.deepcopy(output)
-        else:
-            
-            print("Errore!! Troppi blocchi!")
-
         previsioni_classi[attuale] = clss_id
         previsioni_orientamento[attuale] = rotType
+        riordinati[attuale] = copy.deepcopy(output)
         attuale = attuale + 1
 
         time.sleep(0.5)
@@ -744,8 +718,8 @@ def camera_callback(image_color, image_depth):
 
 
 
-    print("Classi: ", previsioni_classi)
-    print("Ordinamento: ", previsioni_orientamento)
+    # print("Classi: ", previsioni_classi)
+    # print("Ordinamento: ", previsioni_orientamento)
 
     ordinati_orientamento = ['0','0','0','0','0','0','0','0','0','0','0','0']
     corrente = 0
@@ -763,134 +737,205 @@ def camera_callback(image_color, image_depth):
             print(corrente)
 
 
-    print("Ordinamento: ", ordinati_orientamento)
+    # print("Ordinamento: ", ordinati_orientamento)
 
 
 
 
-    riordinati = ['0','0','0','0','0','0','0','0','0','0','0','0']
-    corrente = 0
+    #riordinati = ['0','0','0','0','0','0','0','0','0','0','0','0']
+    questa = 0
+
+    #Dritti, leterali, ribaltati
+    for x in range (12):
+        if(riordinati[x].type == 6 and (riordinati[x].r < 10)):
+            print("Classe, 0  ", riordinati[x])
+            pub_model.publish(riordinati[x])
 
     for x in range (12):
-        if(previsioni_classi[x] == 4):
-            riordinati[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
+        if(riordinati[x].type == 6 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+            print("Classe, 2  ", riordinati[x])
+            pub_model.publish(riordinati[x])
 
     for x in range (12):
-        if(previsioni_classi[x] == 3):
-            riordinati[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
+        if(riordinati[x].type == 6 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+            print("Classe, 1  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+
+
+
+    for x in range (12):
+        if(riordinati[x].type == 3 and (riordinati[x].r < 10)):
+            print("Classe, 0  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 3 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+            print("Classe, 2  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 3 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+            print("Classe, 1  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+
+    for x in range (12):
+        if(riordinati[x].type == 4 and (riordinati[x].r < 10)):
+            print("Classe, 0  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 4 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+            print("Classe, 2  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 4 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+            print("Classe, 1  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+
+
+
+    for x in range (12):
+        if(riordinati[x].type == 1 and (riordinati[x].r < 10)):
+            print("Classe, 0  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 1 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+            print("Classe, 2  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 1 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+            print("Classe, 1  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
     
     for x in range (12):
-        if(previsioni_classi[x] == 6):
-            riordinati[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
-            
-    for x in range (12):
-        if(previsioni_classi[x] == 1):
-            riordinati[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
-        
-    for x in range (12):
-        if(previsioni_classi[x] == 2):
-            riordinati[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
+        if(riordinati[x].type == 2 and (riordinati[x].r < 10)):
+            print("Classe, 0  ", riordinati[x])
+            pub_model.publish(riordinati[x])
 
     for x in range (12):
-        if(previsioni_classi[x] == 0):
-            riordinati[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
+        if(riordinati[x].type == 2 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+            print("Classe, 2  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 2 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+            print("Classe, 1  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+
+
+
+    for x in range (12):
+        if(riordinati[x].type == 0 and (riordinati[x].r < 10)):
+            print("Classe, 0  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 0 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+            print("Classe, 2  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 0 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+            print("Classe, 1  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+
     
     for x in range (12):
-        if(previsioni_classi[x] == 9):
-            riordinati[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
-            
-    for x in range (12):
-        if(previsioni_classi[x] == 7):
-            riordinati[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
-    
-    for x in range (12):
-        if(previsioni_classi[x] == 8):
-            riordinati[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
+        if(riordinati[x].type == 9 and (riordinati[x].r < 10)):
+            print("Classe, 0  ", riordinati[x])
+            pub_model.publish(riordinati[x])
 
     for x in range (12):
-        if(previsioni_classi[x] == 5):
-            riordinati[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
-    
+        if(riordinati[x].type == 9 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+            print("Classe, 2  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
     for x in range (12):
-        if(previsioni_classi[x] == 10):
-            riordinati[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
+        if(riordinati[x].type == 9 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+            print("Classe, 1  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+
 
 
     for x in range (12):
-        if(riordinati[x] == 0):
-            pub_model.publish(output0)
+        if(riordinati[x].type == 7 and (riordinati[x].r < 10)):
+            print("Classe, 0  ", riordinati[x])
+            pub_model.publish(riordinati[x])
 
-        elif(riordinati[x] == 1):
-            pub_model.publish(output1)
+    for x in range (12):
+        if(riordinati[x].type == 7 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+            print("Classe, 2  ", riordinati[x])
+            pub_model.publish(riordinati[x])
 
-        elif(riordinati[x] == 2):
-            pub_model.publish(output2)
-        
-        elif(riordinati[x] == 3):
-            pub_model.publish(output3)
-    
-        elif(riordinati[x] == 4):
-            pub_model.publish(output4)
+    for x in range (12):
+        if(riordinati[x].type == 7 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+            print("Classe, 1  ", riordinati[x])
+            pub_model.publish(riordinati[x])
 
-        elif(riordinati[x] == 5):
-            pub_model.publish(output5)
 
-        elif(riordinati[x] == 6):
-            pub_model.publish(output6)
-        
-        elif(riordinati[x] == 7):
-            pub_model.publish(output7)
-    
-        elif(riordinati[x] == 8):
-            pub_model.publish(output8)
-        
-        elif(riordinati[x] == 9):
-            pub_model.publish(output9)
+    for x in range (12):
+        if(riordinati[x].type == 8 and (riordinati[x].r < 10)):
+            print("Classe, 0  ", riordinati[x])
+            pub_model.publish(riordinati[x])
 
-        elif(riordinati[x] == 10):
-            pub_model.publish(output10)
-        
-        elif(riordinati[x] == 11):
-            pub_model.publish(output11)
-    
-        else:
-            print("Errore!")
+    for x in range (12):
+        if(riordinati[x].type == 8 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+            print("Classe, 2  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 8 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+            print("Classe, 1  ", riordinati[x])
+            pub_model.publish(riordinati[x])
 
 
 
 
+    for x in range (12):
+        if(riordinati[x].type == 5 and (riordinati[x].r < 10)):
+            print("Classe, 0  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 5 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+            print("Classe, 2  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 5 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+            print("Classe, 1  ", riordinati[x])
+            pub_model.publish(riordinati[x])
 
 
 
+    for x in range (12):
+        if(riordinati[x].type == 10 and (riordinati[x].r < 10)):
+            print("Classe, 0  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 10 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+            print("Classe, 2  ", riordinati[x])
+            pub_model.publish(riordinati[x])
+
+    for x in range (12):
+        if(riordinati[x].type == 10 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+            print("Classe, 1  ", riordinati[x])
+            pub_model.publish(riordinati[x])
 
 
 
-
-
-    print(previsioni_classi)
-    print(riordinati)
+    # print(riordinati)
     sys.exit("Ended")
 
 
