@@ -606,7 +606,6 @@ def camera_callback(image_color, image_depth    ):
         output.y_1 = yaw
         output.type = clss_id
         output.gWidth = gripper
-        output.rotType = 0
 
         time.sleep(1)
         # print(output)

@@ -647,8 +647,6 @@ def camera_callback(image_color, image_depth):
         output.y_1 = yaw
         output.type = clss_id
         output.gWidth = gripper
-        output.rotType = rotType
-        print("RotType ", output.rotType)
 
         previsioni_classi[attuale] = clss_id
         if (attuale == 0):
@@ -678,6 +676,7 @@ def camera_callback(image_color, image_depth):
         else:
             print("Errore!! Troppi blocchi!")
         previsioni_classi[attuale] = clss_id
+        previsioni_orientamento[attuale] = rotType
         attuale = attuale + 1
 
         time.sleep(0.5)

@@ -683,7 +683,6 @@ def camera_callback(image_color, image_depth):
         output.y_1 = yaw
         output.type = clss_id
         output.gWidth = gripper
-        output.rotType = rotType
 
         if (clss_id == 9 and output0.type == -1 and rotType != 1):
             output0 = copy.deepcopy(output)
