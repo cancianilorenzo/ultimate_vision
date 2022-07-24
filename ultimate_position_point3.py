@@ -656,6 +656,13 @@ def camera_callback(image_color, image_depth):
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
 
+        
+        if(clss_id == 0 and pose_id != 0 and pose_id != 1):
+            if(yaw > 0):
+                yaw += math.pi
+            else:
+                yaw += -math.pi
+
 
         # print("Angoli: ")
         # print("Yaw: ", yaw)
