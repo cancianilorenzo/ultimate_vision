@@ -678,7 +678,7 @@ def camera_callback(image_color, image_depth):
         output.x = coordinate[0]
         output.y = coordinate[1]
         output.z = z
-        output.r = roll
+        output.r = roll + ((rotType)*10)
         output.p = pitch
         output.y_1 = yaw
         output.type = clss_id
