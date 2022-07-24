@@ -50,10 +50,10 @@ MODELS = [
     "X1-Y2-Z2",
     "X1-Y2-Z2-CHAMFER",  # ------------------------------
     "X1-Y2-Z2-TWINFILLET",
-    "X1-Y3-Z2",  # this
+    "X1-Y3-Z2",  # this   5 
     "X1-Y3-Z2-FILLET",  # -------------------------
     "X1-Y4-Z1",
-    "X1-Y4-Z2",  # this
+    "X1-Y4-Z2",  # this    8
     "X2-Y2-Z2",
     "X2-Y2-Z2-FILLET"]  # ---------------------------
 
@@ -405,6 +405,7 @@ def camera_callback(image_color, image_depth):
 
 
         elif pose_id == 2:  # NORTH
+
             angleOK = (abs(angleOK) * math.pi)/180 
             yaw = angleOK
             print("YAWINT: ",yaw)
@@ -428,6 +429,9 @@ def camera_callback(image_color, image_depth):
                     roll = math.pi/2
                     pitch = yaw + math.pi
                     yaw = 0
+            if(clss_id == 5 or clss_id == 8):
+                 z = model_height - g
+                 yaw += (math.pi/2)
             if axis == 1:
                 if(clss_id == 0 or clss_id == 2 or clss_id == 3):
                     # z = size1[clss_id] - g
@@ -489,6 +493,9 @@ def camera_callback(image_color, image_depth):
                     roll = math.pi/2
                     pitch = yaw + math.pi
                     yaw = 0
+            if(clss_id == 5 or clss_id == 8):
+                 z = model_height - g
+                 yaw += (math.pi/2)
             if axis == 1:
                 if(clss_id == 0 or clss_id == 2 or clss_id == 3):
                     # z = size1[clss_id] - g
@@ -540,6 +547,9 @@ def camera_callback(image_color, image_depth):
                     roll = math.pi/2
                     pitch = yaw + math.pi
                     yaw = 0
+            if(clss_id == 5 or clss_id == 8):
+                 z = model_height - g
+                 yaw += (math.pi/2)
             if axis == 1:
                 if(clss_id == 0 or clss_id == 2 or clss_id == 3):
                     # z = size1[clss_id] - g
@@ -591,6 +601,9 @@ def camera_callback(image_color, image_depth):
                         roll = math.pi/2
                         pitch = yaw + math.pi
                         yaw = 0
+            if(clss_id == 5 or clss_id == 8):
+                 z = model_height - g
+                 yaw += (math.pi/2)
             if axis == 1:
                 if(clss_id == 0 or clss_id == 2 or clss_id == 3):
                         # z = size1[clss_id] - g
@@ -635,6 +648,7 @@ def camera_callback(image_color, image_depth):
         output.type = clss_id
         output.gWidth = gripper
         output.rotType = rotType
+        print("RotType ", output.rotType)
 
         previsioni_classi[attuale] = clss_id
         if (attuale == 0):

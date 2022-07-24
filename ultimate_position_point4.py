@@ -463,6 +463,9 @@ def camera_callback(image_color, image_depth):
                     roll = math.pi/2
                     pitch = yaw + math.pi
                     yaw = 0
+            if(clss_id == 5 or clss_id == 8):
+                 z = model_height - g
+                 yaw += (math.pi/2)
             if axis == 1:
                 if(clss_id == 0 or clss_id == 2 or clss_id == 3):
                     # z = size1[clss_id] - g
@@ -524,6 +527,9 @@ def camera_callback(image_color, image_depth):
                     roll = math.pi/2
                     pitch = yaw + math.pi
                     yaw = 0
+            if(clss_id == 5 or clss_id == 8):
+                 z = model_height - g
+                 yaw += (math.pi/2)
             if axis == 1:
                 if(clss_id == 0 or clss_id == 2 or clss_id == 3):
                     # z = size1[clss_id] - g
@@ -575,6 +581,9 @@ def camera_callback(image_color, image_depth):
                     roll = math.pi/2
                     pitch = yaw + math.pi
                     yaw = 0
+            if(clss_id == 5 or clss_id == 8):
+                 z = model_height - g
+                 yaw += (math.pi/2)
             if axis == 1:
                 if(clss_id == 0 or clss_id == 2 or clss_id == 3):
                     # z = size1[clss_id] - g
@@ -626,6 +635,9 @@ def camera_callback(image_color, image_depth):
                         roll = math.pi/2
                         pitch = yaw + math.pi
                         yaw = 0
+            if(clss_id == 5 or clss_id == 8):
+                 z = model_height - g
+                 yaw += (math.pi/2)
             if axis == 1:
                 if(clss_id == 0 or clss_id == 2 or clss_id == 3):
                         # z = size1[clss_id] - g
