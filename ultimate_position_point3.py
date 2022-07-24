@@ -680,11 +680,6 @@ def camera_callback(image_color, image_depth):
         previsioni_classi[attuale] = clss_id
         attuale = attuale + 1
 
-
-
-        time.sleep(1)
-        # print(output)
-        # pub_model.publish(output)
         time.sleep(0.5)
         """
             VISUALIZATION
