@@ -2,7 +2,6 @@
 
 import os
 import time
-from urllib.request import AbstractDigestAuthHandler
 import cv2
 import math
 import torch
@@ -366,7 +365,7 @@ def camera_callback(image_color, image_depth):
             # yaw = angleOK
             roll = math.pi/2
             pitch = yaw + math.pi
-            yaw = math.pi
+            yaw = 0
             z = model_height - 0.04
             if(clss_id == 8):
                 coordinate[1] -= abs(((size1[clss_id]/2) - g)*math.cos(pitch))
@@ -677,6 +676,7 @@ def camera_callback(image_color, image_depth):
         output.gWidth = gripper
 
         previsioni_classi[attuale] = clss_id
+
         if (attuale == 0):
             output0 = copy.deepcopy(output)
         elif (attuale == 1):
