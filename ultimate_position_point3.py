@@ -433,7 +433,14 @@ def camera_callback(image_color, image_depth):
                  z = model_height - g
                  yaw += (math.pi/2)
             if axis == 1:
-                if(clss_id == 0 or clss_id == 2 or clss_id == 3):
+                if(clss_id == 3):
+                    z = model_height - g
+                    gripper = -0.16
+                    if(yaw > 0):
+                        yaw += math.pi
+                    else:
+                        yaw += -math.pi
+                if(clss_id == 0 or clss_id == 2):
                     # z = size1[clss_id] - g
                     z = model_height - g
                     gripper = -0.16
@@ -497,7 +504,14 @@ def camera_callback(image_color, image_depth):
                  z = model_height - g
                  yaw += (math.pi/2)
             if axis == 1:
-                if(clss_id == 0 or clss_id == 2 or clss_id == 3):
+                if(clss_id == 3):
+                    z = model_height - g
+                    gripper = -0.16
+                    if(yaw > 0):
+                        yaw += math.pi
+                    else:
+                        yaw += -math.pi
+                if(clss_id == 0 or clss_id == 2):
                     # z = size1[clss_id] - g
                     z = model_height - g
                     gripper = -0.16
@@ -551,7 +565,14 @@ def camera_callback(image_color, image_depth):
                  z = model_height - g
                  yaw += (math.pi/2)
             if axis == 1:
-                if(clss_id == 0 or clss_id == 2 or clss_id == 3):
+                if(clss_id == 3):
+                    z = model_height - g
+                    gripper = -0.16
+                    if(yaw > 0):
+                        yaw += math.pi
+                    else:
+                        yaw += -math.pi
+                if(clss_id == 0 or clss_id == 2):
                     # z = size1[clss_id] - g
                     z = model_height - g
                     gripper = -0.16
@@ -605,7 +626,14 @@ def camera_callback(image_color, image_depth):
                  z = model_height - g
                  yaw += (math.pi/2)
             if axis == 1:
-                if(clss_id == 0 or clss_id == 2 or clss_id == 3):
+                if(clss_id == 3):
+                    z = model_height - g
+                    gripper = -0.16
+                    if(yaw > 0):
+                        yaw += math.pi
+                    else:
+                        yaw += -math.pi
+                if(clss_id == 0 or clss_id == 2):
                         # z = size1[clss_id] - g
                         z = model_height - g
                         gripper = -0.16
