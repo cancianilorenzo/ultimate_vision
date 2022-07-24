@@ -401,7 +401,7 @@ def camera_callback(image_color, image_depth):
             # yaw = angleOK
             roll = math.pi/2
             pitch = yaw + math.pi
-            yaw = 0
+            yaw = math.pi
             z = model_height - 0.04
             if(clss_id == 8):
                 coordinate[1] -= abs(((size1[clss_id]/2) - g)*math.cos(pitch))
