@@ -365,7 +365,9 @@ def camera_callback(image_color, image_depth):
             # yaw = angleOK
             roll = math.pi/2
             pitch = yaw + math.pi
-            yaw = 0
+            yaw = math.pi
+            if(clss_id == 0):
+                yaw = 0
             z = model_height - 0.04
             if(clss_id == 8):
                 coordinate[1] -= abs(((size1[clss_id]/2) - g)*math.cos(pitch))
@@ -709,7 +711,9 @@ def camera_callback(image_color, image_depth):
         elif (attuale == 11):
             output11 = copy.deepcopy(output)
         else:
+            
             print("Errore!! Troppi blocchi!")
+
         previsioni_classi[attuale] = clss_id
         previsioni_orientamento[attuale] = rotType
         attuale = attuale + 1
@@ -739,6 +743,10 @@ def camera_callback(image_color, image_depth):
     image_view = image_color
 
 
+
+    print("Classi: ", previsioni_classi)
+    print("Ordinamento: ", previsioni_orientamento)
+
     ordinati_orientamento = ['0','0','0','0','0','0','0','0','0','0','0','0']
     corrente = 0
 
@@ -753,6 +761,9 @@ def camera_callback(image_color, image_depth):
             ordinati_orientamento[corrente] = x
             corrente = corrente + 1
             print(corrente)
+
+
+    print("Ordinamento: ", ordinati_orientamento)
 
 
 
