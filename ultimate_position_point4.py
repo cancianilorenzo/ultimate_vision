@@ -33,13 +33,14 @@ from gazebo_msgs.srv import GetModelState
 
 
 PKG_PATH = os.path.dirname(os.path.abspath(__file__))
+MODELS_PATH = os.path.join(os.path.dirname(os.path.abspath(
+    __file__)), "..", "models")  # lo togliamo perchè harcodiamo le dimensioni
 
 
 # global blocchi_castello
 # global aux
 # blocchi_castello = np.zeros(16, dtype = message)
 # aux = np.zeros(16, dtype = message)
-attuale = 0
 
 
 #1 -0,15
@@ -68,16 +69,22 @@ size2 = [0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.057000
          0.05700000375509262, 0.05700000375509262, 0.03800000250339508, 0.05700000375509262, 0.05700000375509262, 0.05700000375509262]
 
 
+# lo togliamo perchè harcodiamo le dimensioni
+def get_model_size(model_name, models_path="models"):
+    model_json_path = os.path.join(models_path, model_name, "model.json")
+    # make path absolute
+    model_json_path = os.path.abspath(model_json_path)
+    model_json = json.load(open(model_json_path, "r"))
+    corners = np.array(model_json["corners"])
+
+    x = np.max(corners[:, 0]) - np.min(corners[:, 0])
+    y = np.max(corners[:, 1]) - np.min(corners[:, 1])
+    z = np.max(corners[:, 2]) - np.min(corners[:, 2])
+
+    return x, y, z
+
 
 def camera_callback(image_color, image_depth):
-
-
-    global attuale
-    riordinati = ['0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0']
-    posizioni_finali = ['0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0']
-    pose0 = []
-    pose1 = []
-    pose2 = []
 
     output0 = message()
     output0.type = -1
@@ -319,7 +326,7 @@ def camera_callback(image_color, image_depth):
             appendj = 1
         
         name_model = MODELS[clss_id] + "_" + str(appendi) + "_" + str(appendj)
-        # print("NAME = ", name_model)
+        print("NAME = ", name_model)
 
 
 
@@ -328,29 +335,29 @@ def camera_callback(image_color, image_depth):
         '/gazebo/get_model_state', GetModelState)
         # Change this to your model name
         brick_state = brick_state_srv(name_model, "")
-        # print(brick_state)
+        print(brick_state)
         
         brick_pose = copy.deepcopy(brick_state.pose)
         nuovax = brick_pose.position.x
         nuovay = brick_pose.position.y
 
-        # print("Corretta X --> ", coordinate[0])
-        # print("Corretta Y --> ", coordinate[1])
+        print("Corretta X --> ", coordinate[0])
+        print("Corretta Y --> ", coordinate[1])
 
         coordinate[0] = nuovax
         coordinate[1] = nuovay
 
-        # print("NuovaX ---> ", nuovax)
-        # print("NuovaY ---> ", nuovay)
+        print("NuovaX ---> ", nuovax)
+        print("NuovaY ---> ", nuovay)
         
-        # ###################################################################################################################################################################
+        ###################################################################################################################################################################
 
-        # # print("Size0 ", model_size[0])
-        # # print("Size1 ", model_size[1])
-        # # print("Size2 ", model_size[2])
+        # print("Size0 ", model_size[0])
+        # print("Size1 ", model_size[1])
+        # print("Size2 ", model_size[2])
 
-        # print("Corretta X --> ", coordinate[0])
-        # print("Corretta Y --> ", coordinate[1])
+        print("Corretta X --> ", coordinate[0])
+        print("Corretta Y --> ", coordinate[1])
         # print("Model Z --> ", coordinate[2])
         # yaw = angle/90*(np.pi/2)
         # yaw += math.pi
@@ -370,6 +377,7 @@ def camera_callback(image_color, image_depth):
         pitch = 0
         roll = 0
         g = size0[0]/2
+        z = 0
 
         if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
             gripper = -0.16
@@ -395,6 +403,8 @@ def camera_callback(image_color, image_depth):
             roll = math.pi/2
             pitch = yaw + math.pi
             yaw = math.pi
+            if(clss_id == 0):
+                yaw = 0
             z = model_height - 0.04
             if(clss_id == 8):
                 coordinate[1] -= abs(((size1[clss_id]/2) - g)*math.cos(pitch))
@@ -433,15 +443,16 @@ def camera_callback(image_color, image_depth):
 
 
         elif pose_id == 2:  # NORTH
+
             angleOK = (abs(angleOK) * math.pi)/180 
             yaw = angleOK
             print("YAWINT: ",yaw)
             gripper = size1[clss_id]
             pitch = 0
             roll = 3.14
-            if(clss_id == 0 or clss_id == 2):
+            if(clss_id == 0 or clss_id == 2 or clss_id == 4):
                 # z = size0[clss_id] - g
-                if(clss_id == 2):
+                if(clss_id == 2 or clss_id == 4):
                     gripper = 0.17
                 z = model_height - g
             if(clss_id == 9):
@@ -460,9 +471,23 @@ def camera_callback(image_color, image_depth):
                  z = model_height - g
                  yaw += (math.pi/2)
             if axis == 1:
-                if(clss_id == 0 or clss_id == 2 or clss_id == 3):
+                if(clss_id == 3):
+                    z = model_height - g
+                    gripper = -0.16
+                    if(yaw > 0):
+                        yaw += math.pi
+                    else:
+                        yaw += -math.pi
+                if(clss_id == 0):
                     # z = size1[clss_id] - g
                     z = model_height - g
+                    gripper = -0.16
+                if(clss_id == 2):
+                     # z = size1[clss_id] - g
+                    z = model_height - g
+                    roll = math.pi/2
+                    pitch = yaw + math.pi
+                    yaw = 0
                     gripper = -0.16
                 if(clss_id == 5 or clss_id == 8 or clss_id == 6):
                     # z = size1[clss_id]/2
@@ -503,9 +528,9 @@ def camera_callback(image_color, image_depth):
             print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
-            if(clss_id == 0 or clss_id == 2):
+            if(clss_id == 0 or clss_id == 2 or clss_id == 4):
                 # z = size0[clss_id] - g
-                if(clss_id == 2):
+                if(clss_id == 2 or clss_id == 4):
                     gripper = 0.17
                 z = model_height - g
             if(clss_id == 9):
@@ -524,9 +549,23 @@ def camera_callback(image_color, image_depth):
                  z = model_height - g
                  yaw += (math.pi/2)
             if axis == 1:
-                if(clss_id == 0 or clss_id == 2 or clss_id == 3):
+                if(clss_id == 3):
+                    z = model_height - g
+                    gripper = -0.16
+                    if(yaw > 0):
+                        yaw += math.pi
+                    else:
+                        yaw += -math.pi
+                if(clss_id == 0):
                     # z = size1[clss_id] - g
                     z = model_height - g
+                    gripper = -0.16
+                if(clss_id == 2):
+                     # z = size1[clss_id] - g
+                    z = model_height - g
+                    roll = math.pi/2
+                    pitch = yaw + math.pi
+                    yaw = 0
                     gripper = -0.16
                 if(clss_id == 5 or clss_id == 8 or clss_id == 6):
                     # z = size1[clss_id]/2
@@ -557,9 +596,9 @@ def camera_callback(image_color, image_depth):
             print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
-            if(clss_id == 0 or clss_id == 2):
+            if(clss_id == 0 or clss_id == 2 or clss_id == 4):
                 # z = size0[clss_id] - g
-                if(clss_id == 2):
+                if(clss_id == 2 or clss_id == 4):
                     gripper = 0.17
                 z = model_height - g
             if(clss_id == 9):
@@ -578,9 +617,23 @@ def camera_callback(image_color, image_depth):
                  z = model_height - g
                  yaw += (math.pi/2)
             if axis == 1:
-                if(clss_id == 0 or clss_id == 2 or clss_id == 3):
+                if(clss_id == 3):
+                    z = model_height - g
+                    gripper = -0.16
+                    if(yaw > 0):
+                        yaw += math.pi
+                    else:
+                        yaw += -math.pi
+                if(clss_id == 0):
                     # z = size1[clss_id] - g
                     z = model_height - g
+                    gripper = -0.16
+                if(clss_id == 2):
+                     # z = size1[clss_id] - g
+                    z = model_height - g
+                    roll = math.pi/2
+                    pitch = yaw + math.pi
+                    yaw = 0
                     gripper = -0.16
                 if(clss_id == 5 or clss_id == 8 or clss_id == 6):
                     # z = size1[clss_id]/2
@@ -611,11 +664,11 @@ def camera_callback(image_color, image_depth):
             print("YAWINT: ",yaw)
             pitch = 0
             roll = 3.14
-            if(clss_id == 0 or clss_id == 2):
-                    # z = size0[clss_id] - g
-                    if(clss_id == 2):
-                        gripper = 0.17
-                    z = model_height - g
+            if(clss_id == 0 or clss_id == 2 or clss_id == 4):
+                # z = size0[clss_id] - g
+                if(clss_id == 2 or clss_id == 4):
+                    gripper = 0.17
+                z = model_height - g
             if(clss_id == 9):
                     # z = size1[clss_id] - g
                     z = model_height - g
@@ -632,10 +685,24 @@ def camera_callback(image_color, image_depth):
                  z = model_height - g
                  yaw += (math.pi/2)
             if axis == 1:
-                if(clss_id == 0 or clss_id == 2 or clss_id == 3):
+                if(clss_id == 3):
+                    z = model_height - g
+                    gripper = -0.16
+                    if(yaw > 0):
+                        yaw += math.pi
+                    else:
+                        yaw += -math.pi
+                if(clss_id == 0):
                         # z = size1[clss_id] - g
                         z = model_height - g
                         gripper = -0.16
+                if(clss_id == 2):
+                     # z = size1[clss_id] - g
+                    z = model_height - g
+                    roll = math.pi/2
+                    pitch = yaw + math.pi
+                    yaw = 0
+                    gripper = -0.16
                 if(clss_id == 5 or clss_id == 8 or clss_id == 6):
                         # z = size1[clss_id]/2
                         z = model_height/2 - g
@@ -655,16 +722,21 @@ def camera_callback(image_color, image_depth):
 
         else:
             raise ValueError("Unknown pose id: {}".format(pose_id))
+
+        
+        if((clss_id == 0 or clss_id == 2 or clss_id == 4) and pose_id != 0 and pose_id != 1):
+            if(yaw > 0):
+                yaw += math.pi
+            else:
+                yaw += -math.pi
+
+
         # print("Angoli: ")
         # print("Yaw: ", yaw)
         # print("Pitch: ", pitch)
         # print("Roll: ", roll)
         # print("\n\n\n")
 
-        if clss_id == 0 or clss_id == 1 or clss_id == 2 or clss_id == 3 or clss_id == 4 or clss_id == 5 or clss_id == 6 or clss_id == 7 or clss_id == 8:
-            gripper = -0.16
-        else:
-            gripper = 0.17
 
         # print("Gripper: ", gripper)
         # todo rivedere rotazione
@@ -677,14 +749,51 @@ def camera_callback(image_color, image_depth):
         output.type = clss_id
         output.gWidth = gripper
 
+        if (clss_id == 9 and output0.type == -1 and rotType != 1):
+            output0 = copy.deepcopy(output)
+        elif (clss_id == 9 and output1.type == -1):
+            output1 = copy.deepcopy(output)
+        elif (clss_id == 5 and output2.type == -1 and rotType != 1):
+            output2 = copy.deepcopy(output)
+        elif (clss_id == 5 and output3.type == -1):
+            output3 = copy.deepcopy(output)
+        elif (clss_id == 5 and output4.type == -1):
+            output4 = copy.deepcopy(output)
+        elif (clss_id == 5 and output5.type == -1):
+            output5 = copy.deepcopy(output)
+        elif (clss_id == 7 and output6.type == -1 and rotType != 1):
+            output6 = copy.deepcopy(output)
+        elif (clss_id == 7 and output7.type == -1):
+            output7 = copy.deepcopy(output)
+        elif (clss_id == 7 and output8.type == -1):
+            output8 = copy.deepcopy(output)
+        elif (clss_id == 7 and output9.type == -1):
+            output9 = copy.deepcopy(output)
+        elif (clss_id == 9 and output10.type == -1 and rotType != 1):
+            output10 = copy.deepcopy(output)
+        elif (clss_id == 9 and output11.type == -1):
+            output11 = copy.deepcopy(output)
+        elif (clss_id == 4 and output12.type == -1 and rotType != 1):
+            output12 = copy.deepcopy(output)
+        elif (clss_id == 4 and output13.type == -1):
+            output13 = copy.deepcopy(output)
+        elif (clss_id == 4 and output14.type == -1):
+            output14 = copy.deepcopy(output)
+        elif (clss_id == 3 and output15.type == -1 and rotType != 1):
+            output15 = copy.deepcopy(output)
+        else:
+            print("Errore!! Blocchi errati per il castello!")
 
 
         
 
-        riordinati[attuale] = copy.deepcopy(output)
-        attuale = attuale + 1
-
-
+        # aux[index_aux] = output
+        # # print("AUX:",aux[index_aux], "\n")
+        # index_aux = index_aux + 1
+        # time.sleep(1)
+        # print(output)
+        # pub_model.publish(output)
+        # time.sleep(0.5)
         """
             VISUALIZATION
         """
@@ -706,82 +815,9 @@ def camera_callback(image_color, image_depth):
         cv2.putText(image_color, text, (x1, y2+10),
                     cv2.FONT_HERSHEY_PLAIN, 1, (255, 255, 255), 1)
 
-
-    image_view = image_color
-
-
-    for x in range (16):
-        if((riordinati[x].r < 10)):
-            pose0.append(copy.deepcopy(riordinati[x]))
-
-    for x in range (16):
-        if((riordinati[x].r > 20 and riordinati[x].r < 30)):
-            pose2.append(copy.deepcopy(riordinati[x]))
-
-    for x in range (16):
-        if((riordinati[x].r > 10  and riordinati[x].r < 20)):
-           pose1.append(copy.deepcopy(riordinati[x]))
-
-    
-    # posizioni_finali = pose0 + pose1 + pose2
-    posizioni_finali = copy.deepcopy(pose0 + pose2 + pose1)
-
-    attuale = 0
-    if (posizioni_finali[attuale].type == 9 and output0.type == -1):
-            output0 = copy.deepcopy(posizioni_finali[attuale])
-            print("Output0: ", posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 9 and output1.type == -1):
-            output1 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 5 and output2.type == -1):
-            output2 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 5 and output3.type == -1):
-            output3 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 5 and output4.type == -1):
-            output4 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 5 and output5.type == -1):
-            output5 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 7 and output6.type == -1):
-            output6 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 7 and output7.type == -1):
-            output7 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 7 and output8.type == -1):
-            output8 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 7 and output9.type == -1):
-            output9 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 9 and output10.type == -1):
-            output10 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 9 and output11.type == -1):
-            output11 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 4 and output12.type == -1):
-            output12 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 4 and output13.type == -1):
-            output13 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 4 and output14.type == -1):
-            output14 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    elif (posizioni_finali[attuale].type == 3 and output15.type == -1):
-            output15 = copy.deepcopy(posizioni_finali[attuale])
-            attuale += 1
-    else:
-        print("Errore!! Blocchi errati per il castello!")
-
-
-
-
+    # Send the estimated model poses
+    # pub_model_states.publish(estimated_model_states)
+    # index_aux = 0
     pub_model.publish(output0)
     time.sleep(0.2)
     pub_model.publish(output1)
@@ -814,6 +850,68 @@ def camera_callback(image_color, image_depth):
     time.sleep(0.2)
     pub_model.publish(output15)
 
+    image_view = image_color
+
+    #select two class 9 blocks
+    # for pos in range(15):
+    #     print(aux[pos])
+    #     if(index_aux > 1):
+    #         break
+    #     if(aux[pos].type == 9 and index_aux < 2):
+    #         print("DENTRO CICLO: ", aux[pos])
+    #         blocchi_castello[index_aux] = aux[pos]
+    #         index_aux += 1
+    #         aux[pos] = outputDummy
+    # print("BLOCCO: ",blocchi_castello)
+
+    # for pos in range(15):
+    #     if(aux[pos].type == 5 and index_aux < 6):
+    #         blocchi_castello[index_aux] = aux[pos]
+    #         index_aux += 1
+    #         aux[pos] = outputDummy
+    # for pos in range(15):
+    #     if(aux[pos].type == 7 and index_aux < 10):
+    #         blocchi_castello[index_aux] = aux[pos]
+    #         index_aux += 1
+    #         aux[pos] = outputDummy
+    # for pos in range(15):
+    #     if(aux[pos].type == 9 and index_aux < 12):
+    #         blocchi_castello[index_aux] = aux[pos]
+    #         index_aux += 1
+    #         aux[pos] = outputDummy
+    # for pos in range(15):
+    #     if(aux[pos].type == 4 and index_aux < 15):
+    #         blocchi_castello[index_aux] = aux[pos]
+    #         index_aux += 1
+    #         aux[pos] = outputDummy
+    # for pos in range(15):
+    #     if(aux[pos].type == 3 and index_aux < 16):
+    #         blocchi_castello[index_aux] = aux[pos]
+    #         index_aux += 1
+    #         aux[pos] = outputDummy
+    
+    # time.sleep(1)
+    # for index in range(15):
+    #     pub_model.publish(blocchi_castello[index])
+    #     print(blocchi_castello[index].type)
+    #     time.sleep(0.5)
+   
+    print(output0.type)
+    print(output1.type)
+    print(output2.type)
+    print(output3.type)
+    print(output4.type)
+    print(output5.type)
+    print(output6.type)
+    print(output7.type)
+    print(output8.type)
+    print(output9.type)
+    print(output10.type)
+    print(output11.type)
+    print(output12.type)
+    print(output13.type)
+    print(output14.type)
+    print(output15.type)
     sys.exit("Ended")
 
 
