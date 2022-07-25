@@ -713,13 +713,16 @@ def camera_callback(image_color, image_depth):
         output.type = clss_id
         output.gWidth = gripper
 
-        previsioni_classi[attuale] = clss_id
+        pub_model.publish(output)
 
-        previsioni_classi[attuale] = clss_id
-        previsioni_orientamento[attuale] = rotType
-        riordinati[attuale] = copy.deepcopy(output)
-        attuale = attuale + 1
+############################################## DA QUI
+        # previsioni_classi[attuale] = clss_id
 
+        # previsioni_classi[attuale] = clss_id
+        # previsioni_orientamento[attuale] = rotType
+        # riordinati[attuale] = copy.deepcopy(output)
+        # attuale = attuale + 1
+############################################## A QUI
         time.sleep(0.5)
         """
             VISUALIZATION
@@ -748,220 +751,220 @@ def camera_callback(image_color, image_depth):
 
     # print("Classi: ", previsioni_classi)
     # print("Ordinamento: ", previsioni_orientamento)
+##################################################################################################################DA QUI
+    # ordinati_orientamento = ['0','0','0','0','0','0','0','0','0','0','0','0']
+    # corrente = 0
 
-    ordinati_orientamento = ['0','0','0','0','0','0','0','0','0','0','0','0']
-    corrente = 0
+    # for x in range (12):
+    #     if(previsioni_orientamento[x] != 1):
+    #         ordinati_orientamento[corrente] = x
+    #         corrente = corrente + 1
+    #         print(corrente)
 
-    for x in range (12):
-        if(previsioni_orientamento[x] != 1):
-            ordinati_orientamento[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
-
-    for x in range (12):
-        if(previsioni_orientamento[x] == 1):
-            ordinati_orientamento[corrente] = x
-            corrente = corrente + 1
-            print(corrente)
-
-
-    # print("Ordinamento: ", ordinati_orientamento)
+    # for x in range (12):
+    #     if(previsioni_orientamento[x] == 1):
+    #         ordinati_orientamento[corrente] = x
+    #         corrente = corrente + 1
+    #         print(corrente)
 
 
-
-
-    #riordinati = ['0','0','0','0','0','0','0','0','0','0','0','0']
-    questa = 0
-
-    #Dritti, leterali, ribaltati
-    for x in range (12):
-        if(riordinati[x].type == 6 and (riordinati[x].r < 10)):
-            print("Classe, 0  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 6 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
-            print("Classe, 2  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 6 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
-            print("Classe, 1  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # # print("Ordinamento: ", ordinati_orientamento)
 
 
 
 
-    for x in range (12):
-        if(riordinati[x].type == 3 and (riordinati[x].r < 10)):
-            print("Classe, 0  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # #riordinati = ['0','0','0','0','0','0','0','0','0','0','0','0']
+    # questa = 0
 
-    for x in range (12):
-        if(riordinati[x].type == 3 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
-            print("Classe, 2  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # #Dritti, leterali, ribaltati
+    # for x in range (12):
+    #     if(riordinati[x].type == 6 and (riordinati[x].r < 10)):
+    #         print("Classe, 0  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
-    for x in range (12):
-        if(riordinati[x].type == 3 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
-            print("Classe, 1  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 6 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+    #         print("Classe, 2  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
-
-    for x in range (12):
-        if(riordinati[x].type == 4 and (riordinati[x].r < 10)):
-            print("Classe, 0  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 4 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
-            print("Classe, 2  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 4 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
-            print("Classe, 1  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 6 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+    #         print("Classe, 1  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
 
 
 
-    for x in range (12):
-        if(riordinati[x].type == 1 and (riordinati[x].r < 10)):
-            print("Classe, 0  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 3 and (riordinati[x].r < 10)):
+    #         print("Classe, 0  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
-    for x in range (12):
-        if(riordinati[x].type == 1 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
-            print("Classe, 2  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 3 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+    #         print("Classe, 2  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
-    for x in range (12):
-        if(riordinati[x].type == 1 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
-            print("Classe, 1  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    
-    for x in range (12):
-        if(riordinati[x].type == 2 and (riordinati[x].r < 10)):
-            print("Classe, 0  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 2 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
-            print("Classe, 2  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 2 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
-            print("Classe, 1  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 3 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+    #         print("Classe, 1  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
 
+    # for x in range (12):
+    #     if(riordinati[x].type == 4 and (riordinati[x].r < 10)):
+    #         print("Classe, 0  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 4 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+    #         print("Classe, 2  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 4 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+    #         print("Classe, 1  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
 
-    for x in range (12):
-        if(riordinati[x].type == 0 and (riordinati[x].r < 10)):
-            print("Classe, 0  ", riordinati[x])
-            pub_model.publish(riordinati[x])
 
-    for x in range (12):
-        if(riordinati[x].type == 0 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
-            print("Classe, 2  ", riordinati[x])
-            pub_model.publish(riordinati[x])
 
-    for x in range (12):
-        if(riordinati[x].type == 0 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
-            print("Classe, 1  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 1 and (riordinati[x].r < 10)):
+    #         print("Classe, 0  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
+    # for x in range (12):
+    #     if(riordinati[x].type == 1 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+    #         print("Classe, 2  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 1 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+    #         print("Classe, 1  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
     
-    for x in range (12):
-        if(riordinati[x].type == 9 and (riordinati[x].r < 10)):
-            print("Classe, 0  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 2 and (riordinati[x].r < 10)):
+    #         print("Classe, 0  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
-    for x in range (12):
-        if(riordinati[x].type == 9 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
-            print("Classe, 2  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 2 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+    #         print("Classe, 2  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
-    for x in range (12):
-        if(riordinati[x].type == 9 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
-            print("Classe, 1  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-
-
-
-    for x in range (12):
-        if(riordinati[x].type == 7 and (riordinati[x].r < 10)):
-            print("Classe, 0  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 7 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
-            print("Classe, 2  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 7 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
-            print("Classe, 1  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-
-    for x in range (12):
-        if(riordinati[x].type == 8 and (riordinati[x].r < 10)):
-            print("Classe, 0  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 8 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
-            print("Classe, 2  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 8 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
-            print("Classe, 1  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 2 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+    #         print("Classe, 1  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
 
 
 
-    for x in range (12):
-        if(riordinati[x].type == 5 and (riordinati[x].r < 10)):
-            print("Classe, 0  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 0 and (riordinati[x].r < 10)):
+    #         print("Classe, 0  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
-    for x in range (12):
-        if(riordinati[x].type == 5 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
-            print("Classe, 2  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 0 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+    #         print("Classe, 2  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
-    for x in range (12):
-        if(riordinati[x].type == 5 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
-            print("Classe, 1  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-
-
-    for x in range (12):
-        if(riordinati[x].type == 10 and (riordinati[x].r < 10)):
-            print("Classe, 0  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 10 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
-            print("Classe, 2  ", riordinati[x])
-            pub_model.publish(riordinati[x])
-
-    for x in range (12):
-        if(riordinati[x].type == 10 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
-            print("Classe, 1  ", riordinati[x])
-            pub_model.publish(riordinati[x])
+    # for x in range (12):
+    #     if(riordinati[x].type == 0 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+    #         print("Classe, 1  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
 
 
+    
+    # for x in range (12):
+    #     if(riordinati[x].type == 9 and (riordinati[x].r < 10)):
+    #         print("Classe, 0  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 9 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+    #         print("Classe, 2  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 9 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+    #         print("Classe, 1  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+
+
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 7 and (riordinati[x].r < 10)):
+    #         print("Classe, 0  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 7 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+    #         print("Classe, 2  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 7 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+    #         print("Classe, 1  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 8 and (riordinati[x].r < 10)):
+    #         print("Classe, 0  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 8 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+    #         print("Classe, 2  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 8 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+    #         print("Classe, 1  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+
+
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 5 and (riordinati[x].r < 10)):
+    #         print("Classe, 0  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 5 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+    #         print("Classe, 2  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 5 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+    #         print("Classe, 1  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 10 and (riordinati[x].r < 10)):
+    #         print("Classe, 0  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 10 and (riordinati[x].r > 20 and riordinati[x].r < 30)):
+    #         print("Classe, 2  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+    # for x in range (12):
+    #     if(riordinati[x].type == 10 and (riordinati[x].r > 10  and riordinati[x].r < 20)):
+    #         print("Classe, 1  ", riordinati[x])
+    #         pub_model.publish(riordinati[x])
+
+############################################################################################################################################################A QUI
 
     # print(riordinati)
     sys.exit("Ended")

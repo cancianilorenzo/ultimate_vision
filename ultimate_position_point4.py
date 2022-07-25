@@ -867,7 +867,7 @@ def camera_callback(image_color, image_depth):
     
     posizioni_finali = pose0 + pose1 + pose2
 
-    print(posizioni_finali)
+    print("Posizioni finali: ", posizioni_finali)
 
 
     # print(output0.type)
