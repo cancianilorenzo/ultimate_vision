@@ -86,6 +86,13 @@ def get_model_size(model_name, models_path="models"):
 
 def camera_callback(image_color, image_depth):
 
+
+    attuale = 0
+    riordinati = ['0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0']
+    pose0 = []
+    pose1 = []
+    pose2 = []
+
     output0 = message()
     output0.type = -1
     output1 = message()
@@ -720,6 +727,17 @@ def camera_callback(image_color, image_depth):
             print("Errore!! Blocchi errati per il castello!")
 
 
+
+        
+
+        riordinati[attuale] = copy.deepcopy(output)
+        attuale = attuale + 1
+
+
+
+        
+
+
         
 
         # aux[index_aux] = output
@@ -753,37 +771,37 @@ def camera_callback(image_color, image_depth):
     # Send the estimated model poses
     # pub_model_states.publish(estimated_model_states)
     # index_aux = 0
-    pub_model.publish(output0)
-    time.sleep(0.2)
-    pub_model.publish(output1)
-    time.sleep(0.2)
-    pub_model.publish(output2)
-    time.sleep(0.2)
-    pub_model.publish(output3)
-    time.sleep(0.2)
-    pub_model.publish(output4)
-    time.sleep(0.2)
-    pub_model.publish(output5)
-    time.sleep(0.2)
-    pub_model.publish(output6)
-    time.sleep(0.2)
-    pub_model.publish(output7)
-    time.sleep(0.2)
-    pub_model.publish(output8)
-    time.sleep(0.2)
-    pub_model.publish(output9)
-    time.sleep(0.2)
-    pub_model.publish(output10)
-    time.sleep(0.2)
-    pub_model.publish(output11)
-    time.sleep(0.2)
-    pub_model.publish(output12)
-    time.sleep(0.2)
-    pub_model.publish(output13)
-    time.sleep(0.2)
-    pub_model.publish(output14)
-    time.sleep(0.2)
-    pub_model.publish(output15)
+    # pub_model.publish(output0)
+    # time.sleep(0.2)
+    # pub_model.publish(output1)
+    # time.sleep(0.2)
+    # pub_model.publish(output2)
+    # time.sleep(0.2)
+    # pub_model.publish(output3)
+    # time.sleep(0.2)
+    # pub_model.publish(output4)
+    # time.sleep(0.2)
+    # pub_model.publish(output5)
+    # time.sleep(0.2)
+    # pub_model.publish(output6)
+    # time.sleep(0.2)
+    # pub_model.publish(output7)
+    # time.sleep(0.2)
+    # pub_model.publish(output8)
+    # time.sleep(0.2)
+    # pub_model.publish(output9)
+    # time.sleep(0.2)
+    # pub_model.publish(output10)
+    # time.sleep(0.2)
+    # pub_model.publish(output11)
+    # time.sleep(0.2)
+    # pub_model.publish(output12)
+    # time.sleep(0.2)
+    # pub_model.publish(output13)
+    # time.sleep(0.2)
+    # pub_model.publish(output14)
+    # time.sleep(0.2)
+    # pub_model.publish(output15)
 
     image_view = image_color
 
@@ -830,23 +848,44 @@ def camera_callback(image_color, image_depth):
     #     pub_model.publish(blocchi_castello[index])
     #     print(blocchi_castello[index].type)
     #     time.sleep(0.5)
-   
-    print(output0.type)
-    print(output1.type)
-    print(output2.type)
-    print(output3.type)
-    print(output4.type)
-    print(output5.type)
-    print(output6.type)
-    print(output7.type)
-    print(output8.type)
-    print(output9.type)
-    print(output10.type)
-    print(output11.type)
-    print(output12.type)
-    print(output13.type)
-    print(output14.type)
-    print(output15.type)
+
+
+
+
+    for x in range (16):
+        if((riordinati[x].r < 10)):
+            pose0.append(copy.deepcopy(riordinati[x]))
+
+    for x in range (16):
+        if((riordinati[x].r > 20 and riordinati[x].r < 30)):
+            pose2.append(copy.deepcopy(riordinati[x]))
+
+    for x in range (16):
+        if((riordinati[x].r > 10  and riordinati[x].r < 20)):
+           pose1.append(copy.deepcopy(riordinati[x]))
+
+    
+    posizioni_finali = pose0 + pose1 + pose2
+
+    print(posizioni_finali)
+
+
+    # print(output0.type)
+    # print(output1.type)
+    # print(output2.type)
+    # print(output3.type)
+    # print(output4.type)
+    # print(output5.type)
+    # print(output6.type)
+    # print(output7.type)
+    # print(output8.type)
+    # print(output9.type)
+    # print(output10.type)
+    # print(output11.type)
+    # print(output12.type)
+    # print(output13.type)
+    # print(output14.type)
+    # print(output15.type)
     sys.exit("Ended")
 
 

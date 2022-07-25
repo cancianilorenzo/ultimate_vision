@@ -442,9 +442,16 @@ def camera_callback(image_color, image_depth):
                         yaw += math.pi
                     else:
                         yaw += -math.pi
-                if(clss_id == 0 or clss_id == 2):
+                if(clss_id == 0):
                     # z = size1[clss_id] - g
                     z = model_height - g
+                    gripper = -0.16
+                if(clss_id == 2):
+                     # z = size1[clss_id] - g
+                    z = model_height - g
+                    roll = math.pi/2
+                    pitch = yaw + math.pi
+                    yaw = 0
                     gripper = -0.16
                 if(clss_id == 5 or clss_id == 8 or clss_id == 6):
                     # z = size1[clss_id]/2
@@ -513,9 +520,16 @@ def camera_callback(image_color, image_depth):
                         yaw += math.pi
                     else:
                         yaw += -math.pi
-                if(clss_id == 0 or clss_id == 2):
+                if(clss_id == 0):
                     # z = size1[clss_id] - g
                     z = model_height - g
+                    gripper = -0.16
+                if(clss_id == 2):
+                     # z = size1[clss_id] - g
+                    z = model_height - g
+                    roll = math.pi/2
+                    pitch = yaw + math.pi
+                    yaw = 0
                     gripper = -0.16
                 if(clss_id == 5 or clss_id == 8 or clss_id == 6):
                     # z = size1[clss_id]/2
@@ -574,9 +588,16 @@ def camera_callback(image_color, image_depth):
                         yaw += math.pi
                     else:
                         yaw += -math.pi
-                if(clss_id == 0 or clss_id == 2):
+                if(clss_id == 0):
                     # z = size1[clss_id] - g
                     z = model_height - g
+                    gripper = -0.16
+                if(clss_id == 2):
+                     # z = size1[clss_id] - g
+                    z = model_height - g
+                    roll = math.pi/2
+                    pitch = yaw + math.pi
+                    yaw = 0
                     gripper = -0.16
                 if(clss_id == 5 or clss_id == 8 or clss_id == 6):
                     # z = size1[clss_id]/2
@@ -635,10 +656,17 @@ def camera_callback(image_color, image_depth):
                         yaw += math.pi
                     else:
                         yaw += -math.pi
-                if(clss_id == 0 or clss_id == 2):
+                if(clss_id == 0):
                         # z = size1[clss_id] - g
                         z = model_height - g
                         gripper = -0.16
+                if(clss_id == 2):
+                     # z = size1[clss_id] - g
+                    z = model_height - g
+                    roll = math.pi/2
+                    pitch = yaw + math.pi
+                    yaw = 0
+                    gripper = -0.16
                 if(clss_id == 5 or clss_id == 8 or clss_id == 6):
                         # z = size1[clss_id]/2
                         z = model_height/2 - g
@@ -660,7 +688,7 @@ def camera_callback(image_color, image_depth):
             raise ValueError("Unknown pose id: {}".format(pose_id))
 
         
-        if(clss_id == 0 and pose_id != 0 and pose_id != 1):
+        if((clss_id == 0 or clss_id == 2 or clss_id == 4) and pose_id != 0 and pose_id != 1):
             if(yaw > 0):
                 yaw += math.pi
             else:
