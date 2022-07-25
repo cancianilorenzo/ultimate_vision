@@ -333,8 +333,6 @@ def camera_callback(image_color, image_depth):
         yaw = (angle/180 * math.pi)
         # print("YAW3: ", yaw)
 
-        # print("SILH: ", yaw)
-
         # print("POSE", pose_id)
         # print("x", coordinate[0])
         # print("y", coordinate[1])
@@ -715,16 +713,13 @@ def camera_callback(image_color, image_depth):
         output.type = clss_id
         output.gWidth = gripper
 
-        pub_model.publish(output)
-
-############################################# DA QUI
         previsioni_classi[attuale] = clss_id
 
         previsioni_classi[attuale] = clss_id
         previsioni_orientamento[attuale] = rotType
         riordinati[attuale] = copy.deepcopy(output)
         attuale = attuale + 1
-############################################# A QUI
+
         time.sleep(0.5)
         """
             VISUALIZATION
@@ -753,7 +748,7 @@ def camera_callback(image_color, image_depth):
 
     # print("Classi: ", previsioni_classi)
     # print("Ordinamento: ", previsioni_orientamento)
-#################################################################################################################DA QUI
+
     ordinati_orientamento = ['0','0','0','0','0','0','0','0','0','0','0','0']
     corrente = 0
 
@@ -966,7 +961,7 @@ def camera_callback(image_color, image_depth):
             print("Classe, 1  ", riordinati[x])
             pub_model.publish(riordinati[x])
 
-############################################################################################################################################################A QUI
+
 
     # print(riordinati)
     sys.exit("Ended")
